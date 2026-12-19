@@ -128,7 +128,7 @@ class ResearchQualityIntegrationTests(unittest.TestCase):
             with self.subTest(command=command), patch.object(control, 'ROOT', self.p.parent), \
                     patch.object(control, 'project_root', return_value=self.p), \
                     patch.object(control, 'run_r', side_effect=AssertionError('No R models')), \
-                    patch('sys.argv', ['agent.py', command, 'UKB999']), patch('sys.stdout', new_callable=io.StringIO) as output:
+                    patch('sys.argv', ['python -m agent', command, 'UKB999']), patch('sys.stdout', new_callable=io.StringIO) as output:
                 self.assertEqual(control.main(), 0)
                 self.assertFalse(json.loads(output.getvalue())['models_run'])
         after = {p.relative_to(self.p).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

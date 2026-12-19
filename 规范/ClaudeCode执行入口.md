@@ -5,8 +5,8 @@
 ## 命令
 
 ```bash
-python agent.py execute-task --packet <内部运行/.../任务.json>
-python agent.py review-run UKB015 --review-phase results
+python -m agent execute-task --packet <内部运行/.../任务.json>
+python -m agent review-run UKB015 --review-phase results
 ```
 
 - `execute-task`：执行任意已冻结任务包，返回真实回包与凭据；不自动重试。

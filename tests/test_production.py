@@ -11,7 +11,7 @@ from agent.core.workspace import stage_task
 from agent.delivery.production import authorize_model_task, check_writing
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('production_control', ROOT / 'agent.py')
+spec = importlib.util.spec_from_file_location('production_control', ROOT / "agent" / "cli.py")
 control = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(control)
 

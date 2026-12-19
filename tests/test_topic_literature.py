@@ -150,11 +150,11 @@ class TopicLiteratureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);self.setup_root(root)
             kb.save(root/'search.json',dict(keywords=['Repeated']))
-            spec=importlib.util.spec_from_file_location('literature_cli_test',Path(__file__).resolve().parents[1]/'agent.py')
+            spec=importlib.util.spec_from_file_location('literature_cli_test',Path(__file__).resolve().parents[1]/"agent" / "cli.py")
             cli=importlib.util.module_from_spec(spec);spec.loader.exec_module(cli)
             cli.ROOT=root
             output=io.StringIO()
-            with patch('sys.argv',['agent.py','knowledge-search','--packet',str(root/'search.json')]),contextlib.redirect_stdout(output):
+            with patch('sys.argv',['python -m agent','knowledge-search','--packet',str(root/'search.json')]),contextlib.redirect_stdout(output):
                 self.assertEqual(cli.main(),0)
             self.assertEqual(json.loads(output.getvalue())['total_matches'],1)
 

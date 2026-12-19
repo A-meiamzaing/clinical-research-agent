@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-spec = importlib.util.spec_from_file_location("ukb_control", ROOT / "agent.py")
+spec = importlib.util.spec_from_file_location("ukb_control", ROOT / "agent" / "cli.py")
 control = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(control)
 from agent.delivery.documents import patch_document, sha256

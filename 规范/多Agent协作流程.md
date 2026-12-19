@@ -38,7 +38,7 @@ stage或来源改变时，根据依赖关系重审受影响下游，保留旧版
 
 ## 运行与目录
 
-Python 命令：`agent.py radar`、`agent.py opportunities`、`agent.py quality-review UKB001`、`agent.py language-review UKB001`。这些命令分别获取文献、生成选题输入、准备质量审查材料和初步语言定位。深入判断由独立上下文的 Agent 真正执行并给出有证据的审查结果。
+Python 命令：`python -m agent radar`、`python -m agent opportunities`、`python -m agent quality-review UKB001`、`python -m agent language-review UKB001`。这些命令分别获取文献、生成选题输入、准备质量审查材料和初步语言定位。深入判断由独立上下文的 Agent 真正执行并给出有证据的审查结果。
 
 所有新的人类可见产出放在 `D:/科研计划/科研数据agent/输出/时间_项目名称/`，时间采用北京时间 `YYYYMMDD_HHMMSS` 并可附微秒防重名。状态索引和密钥继续保留在科研Agent控制目录。既有研究文件不自动搬移或覆盖。
 

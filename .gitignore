@@ -15,10 +15,11 @@ __pycache__/
 !/.rgignore
 !/AGENTS.md
 !/README.md
-!/agent.py
 !/agent/
 /agent/*
 !/agent/__init__.py
+!/agent/cli.py
+!/agent/__main__.py
 !/agent/*/
 /agent/*/*
 !/agent/*/*.py

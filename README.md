@@ -16,6 +16,7 @@ Use Python 3.10 or newer. The demo needs only the standard library. It uses temp
 git clone https://github.com/A-meiamzaing/clinical-research-agent.git
 cd clinical-research-agent
 python -m examples.ledger_demo
+python -m agent --help
 ```
 
 The [demo](examples/ledger_demo.py) calls the same [ledger validator](agent/analysis/result_ledger.py) used by the project. It creates a fictional model output, introduces a deliberate error in the ledger and simulates an author correcting the entry.
@@ -50,7 +51,7 @@ Consider a researcher asking whether a baseline measurement is associated with i
 | Stage | Responsibility | Source |
 | --- | --- | --- |
 | Scope the study | Define eligibility, exposure, outcomes and time zero. | [Study design](agent/research/research_design.py) |
-| Coordinate execution | Check execution permissions and record the R script version. | [CLI](agent.py) and [lightweight workflow](agent/core/lite.py) |
+| Coordinate execution | Check execution permissions and record the R script version. | [CLI](agent/cli.py) and [lightweight workflow](agent/core/lite.py) |
 | Analyze | R handles cohort operations and statistical computations in the configured workspace. | [R utilities](R/) |
 | Check evidence | Match reported numbers to aggregate tables and check counts and intervals. | [Ledger](agent/analysis/result_ledger.py) and [numeric checks](agent/analysis/result_invariants.py) |
 | Review and deliver | Review the interpretation, then check documents, figures and package contents. | [Review](agent/review/review_gate.py) and [assembly](agent/delivery/delivery_assembly.py) |
@@ -73,6 +74,6 @@ The public demo does not run a model, query UK Biobank or produce a clinical rec
 
 ## 中文快速入门
 
-在仓库根目录运行 `python -m examples.ledger_demo`，使用合成数据核对结果。运行 `python agent.py --help` 查看命令。完整科研流程依赖本地配置、授权数据和模板。
+在仓库根目录运行 `python -m examples.ledger_demo`，使用合成数据核对结果。运行 `python -m agent --help` 查看命令。完整科研流程依赖本地配置、授权数据和模板。
 
 分析后用 `review-results` 审阅结果。决定为 WRITE 时进入写作，STOP 时停止。交付前用 `review-delivery` 审阅，再验证和打包。修订时用 `revision-start` 登记范围，完成后运行 `revision-check`。详见[运行流程](规范/运行流程.md)。

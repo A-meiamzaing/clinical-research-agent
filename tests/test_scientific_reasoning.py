@@ -207,7 +207,7 @@ class ScientificReasoningTests(unittest.TestCase):
         for command in ('science-plan-check','interpretation-check'):
             with patch.object(control,'ROOT',self.p), patch.object(control,'project_root',return_value=self.p), \
                  patch.object(control,'run_r',side_effect=AssertionError('No real models')), \
-                 patch('sys.argv',['agent.py',command,'UKB999']), patch('sys.stdout',new_callable=io.StringIO) as output:
+                 patch('sys.argv',['python -m agent',command,'UKB999']), patch('sys.stdout',new_callable=io.StringIO) as output:
                 self.assertEqual(control.main(),0)
                 self.assertFalse(json.loads(output.getvalue())['models_run'])
         after = {p.relative_to(self.p).as_posix():lite.sha(p) for p in self.p.rglob('*') if p.is_file()}

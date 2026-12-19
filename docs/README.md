@@ -4,7 +4,7 @@ Start with [the synthetic demo](../examples/ledger_demo.py), then follow the [ar
 
 | Area | Entry points |
 | --- | --- |
-| Command line | [agent.py](../agent.py) routes commands. |
+| Command line | [agent/cli.py](../agent/cli.py) routes commands. |
 | Study planning | [Research design](../agent/research/research_design.py), [literature search](../agent/literature/pubmed.py) |
 | Execution | [Workflow](../agent/core/lite.py), [R execution](../agent/analysis/r_execution.py), [R utilities](../R/) |
 | Evidence | [Ledger](../agent/analysis/result_ledger.py), [range checks](../agent/analysis/result_invariants.py) |

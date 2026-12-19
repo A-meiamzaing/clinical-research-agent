@@ -9,7 +9,7 @@ import unittest
 from agent.core import lite
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('lite_control', ROOT / 'agent.py')
+spec = importlib.util.spec_from_file_location('lite_control', ROOT / "agent" / "cli.py")
 control = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(control)
 

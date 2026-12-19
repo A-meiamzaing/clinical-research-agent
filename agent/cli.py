@@ -15,7 +15,7 @@ from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 TZ = timezone(timedelta(hours=8), "Asia/Shanghai")
 QUALITY_ITEMS = ["临床问题与新增信息", "数据与时间轴", "预设分析", "统计有效性", "稳健性",
                  "可复现性", "论断与数字", "引用", "双语与图表", "DOCX", "TIFF", "期刊", "信息完整"]
@@ -456,7 +456,7 @@ def main() -> int:
     os.environ['PYTHONUTF8']='1'
     for stream in (sys.stdout,sys.stderr):
         if hasattr(stream,'reconfigure'): stream.reconfigure(encoding='utf-8')
-    parser = argparse.ArgumentParser(description="UKB 科研 Agent Python 控制层")
+    parser = argparse.ArgumentParser(prog="python -m agent", description="UKB 科研 Agent Python 控制层")
     parser.add_argument("command", choices=["review-results", "review-delivery", "template-frameworks", "status", "check-data", "pubmed", "retain-template",
                                             "templates", "render-templates", "init", "validate", "package",
                                             "radar", "opportunities", "quality-review", "language-review",
@@ -826,16 +826,3 @@ def main() -> int:
     return 1 if ((result.get('status') == 'ASSEMBLY_INVALID')
                  or (args.command == "harness-check" and result.get("status") == "INVALID")
                  or (args.command in {'daily-literature','literature-collect','journal-collect'} and result.get('status') == 'FAILED')) else 0
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
-    try:
-        raise SystemExit(main())
-    except (ValueError, RuntimeError, OSError, KeyError, zipfile.BadZipFile) as exc:
-        # 这里只处理 agent 技术错误，不改变研究数据，也不吞掉 R 的失败。
-        if hasattr(exc,'issues'):
-            print(json.dumps(getattr(exc,'report',{'status':'ASSEMBLY_INVALID','issues':exc.issues}),ensure_ascii=False,indent=2))
-        print(f"停止：{exc}", file=sys.stderr)
-        raise SystemExit(1)
