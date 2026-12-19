@@ -6,7 +6,7 @@ import hashlib
 def writing_manifest(project):
     project = Path(project).resolve()
     from agent.lite import enabled, writing_manifest as lite_manifest
-    system_root = Path(__file__).resolve().parents[1]
+    system_root = Path(__file__).resolve().parents[2]
     if enabled(system_root):
         return lite_manifest(system_root, project)
     from agent.topic_gate import check_topic
@@ -20,7 +20,7 @@ def writing_manifest(project):
     check_result_ledger(project)
     check_review(project, 'results')
     check_result_value(project, phase='evidence')
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     check_code_review(root, project, phase='post')
     files = []
     for folder in ('方案', '结果', '代码', '文献'):

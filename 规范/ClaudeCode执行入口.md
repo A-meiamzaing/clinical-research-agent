@@ -1,6 +1,6 @@
 # Claude Code执行入口（原生）
 
-日期：2026-11-14。用于让科研数据agent实际调用本机Claude Code，而不是在agent外手调CLI后补签名。实现：`agent/claude_code_executor.py`。
+日期：2026-11-14。用于让科研数据agent实际调用本机Claude Code，而不是在agent外手调CLI后补签名。实现：`src/agent/claude_code_executor.py`。
 
 ## 命令
 

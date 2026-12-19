@@ -122,7 +122,7 @@ def manifest(project, phase='results', root=None):
         from agent.writing_matrix import check as check_matrix
         result.update(check_matrix(project)['sources'])
         from agent.journal_focus import check as check_journal_fit
-        result.update(check_journal_fit(root or Path(__file__).resolve().parents[1],project)['sources'])
+        result.update(check_journal_fit(root or Path(__file__).resolve().parents[2],project)['sources'])
     from agent.revisions import review_binding
     result.update(review_binding(project, phase))
     return result

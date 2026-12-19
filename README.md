@@ -4,7 +4,7 @@ A Python and R workflow for observational research. It connects a study question
 
 **Can a reviewer find the exact source of a number in a draft?** I built this workflow to make that question easier to answer. The offline demo catches a transposed estimate in a synthetic results ledger, then shows what still requires scientific review.
 
-[Run the demo](#run-the-demo) · [Architecture](#how-it-works) · [Chinese project notes](README.zh-CN.md)
+[Run the demo](#run-the-demo) · [Architecture](#how-it-works) · [Repository guide](docs/README.md) · [Chinese project notes](README.zh-CN.md)
 
 ![Study brief, Python orchestration, R analysis, aggregate tables and two review stages](docs/architecture.svg)
 
@@ -15,10 +15,10 @@ Use Python 3.10 or newer. The demo needs only the standard library. It uses temp
 ```bash
 git clone https://github.com/lrh2007519519-byte/clinical-research-agent.git
 cd clinical-research-agent
-python demo.py
+python -m examples.ledger_demo
 ```
 
-The [demo](demo.py) calls the same [ledger validator](agent/result_ledger.py) used by the project. It creates a fictional model output, introduces a deliberate error in the ledger and simulates an author correcting the entry.
+The [demo](examples/ledger_demo.py) calls the same [ledger validator](src/agent/result_ledger.py) used by the project. It creates a fictional model output, introduces a deliberate error in the ledger and simulates an author correcting the entry.
 
 ```text
 SOURCE   model.csv | term=x | hr=1.20 | synthetic data
@@ -35,11 +35,11 @@ Consider a researcher asking whether a baseline measurement is associated with i
 
 | Stage | Responsibility | Source |
 | --- | --- | --- |
-| Scope the study | Define eligibility, exposure, outcomes and time zero. | [Study design](agent/research_design.py) |
-| Coordinate execution | Check execution permissions and record the R script version. | [CLI](agent.py) and [lightweight workflow](agent/lite.py) |
+| Scope the study | Define eligibility, exposure, outcomes and time zero. | [Study design](src/agent/research_design.py) |
+| Coordinate execution | Check execution permissions and record the R script version. | [CLI](agent.py) and [lightweight workflow](src/agent/lite.py) |
 | Analyze | R handles cohort operations and statistical computations in the configured workspace. | [R utilities](R/) |
-| Check evidence | Match reported numbers to aggregate tables and check counts and intervals. | [Ledger](agent/result_ledger.py) and [numeric checks](agent/result_invariants.py) |
-| Review and deliver | Review the interpretation, then check documents, figures and package contents. | [Review](agent/review_gate.py) and [assembly](agent/delivery_assembly.py) |
+| Check evidence | Match reported numbers to aggregate tables and check counts and intervals. | [Ledger](src/agent/result_ledger.py) and [numeric checks](src/agent/result_invariants.py) |
+| Review and deliver | Review the interpretation, then check documents, figures and package contents. | [Review](src/agent/review_gate.py) and [assembly](src/agent/delivery_assembly.py) |
 
 The controller can block a run when its script changes during execution. A reviewer can request revisions or stop a project before writing. The exact checks depend on the workflow version.
 

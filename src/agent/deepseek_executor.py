@@ -231,4 +231,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("task", type=Path)
     args = parser.parse_args()
-    print(json.dumps(execute(Path(__file__).resolve().parents[1], args.task), ensure_ascii=False, indent=2))
+    print(json.dumps(execute(Path(__file__).resolve().parents[2], args.task), ensure_ascii=False, indent=2))

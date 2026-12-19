@@ -43,8 +43,8 @@ def stage_task(project, stage, prepare):
         if path.is_file() and name != own.get(stage):
             manifest[path.relative_to(project).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     # 独立审查任务不得复用旧提示词和契约。
-    root = Path(__file__).resolve().parents[1]
-    for folder in ('配置', '规范', '验证/DeepSeek_harness/prompts', 'agent',
+    root = Path(__file__).resolve().parents[2]
+    for folder in ('配置', '规范', '验证/DeepSeek_harness/prompts', 'agent', 'src/agent',
                    '参考代码/写作Skill/anti-defensive-writing',
                    '参考代码/写作Skill/anti-defensive-writing-en'):
         for path in sorted((root / folder).glob('*')):
