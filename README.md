@@ -4,7 +4,7 @@ A Python and R workflow for observational research. It connects a study question
 
 **Can a reviewer find the exact source of a number in a draft?** I built this workflow to make that question easier to answer. The offline demo catches a transposed estimate in a synthetic results ledger, then shows what still requires scientific review.
 
-[Run the demo](#run-the-demo) · [Architecture](#how-it-works) · [Repository guide](docs/README.md) · [Chinese project notes](README.zh-CN.md)
+[Run the demo](#run-the-demo) · [Architecture](#how-it-works) · [Repository guide](docs/README.md)
 
 ![Study brief, Python orchestration, R analysis, aggregate tables and two review stages](docs/architecture.svg)
 
@@ -70,3 +70,9 @@ The [test suite](tests/test_result_ledger.py) exercises synthetic aggregate file
 This is a source snapshot and a runnable validation example. The full research pipeline depends on local configuration, authorized datasets, study-specific R scripts, review records and document templates. Those private resources are excluded. Some source comments and workflow guides are in Chinese.
 
 The public demo does not run a model, query UK Biobank or produce a clinical recommendation. All example values are synthetic. Keep individual records, credentials and unpublished study materials out of issues and pull requests.
+
+## 中文快速入门
+
+在仓库根目录运行 `python -m examples.ledger_demo`，使用合成数据核对结果。运行 `python agent.py --help` 查看命令。完整科研流程依赖本地配置、授权数据和模板。
+
+分析后用 `review-results` 审阅结果。决定为 WRITE 时进入写作，STOP 时停止。交付前用 `review-delivery` 审阅，再验证和打包。修订时用 `revision-start` 登记范围，完成后运行 `revision-check`。详见[运行流程](规范/运行流程.md)。

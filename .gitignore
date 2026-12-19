@@ -14,9 +14,7 @@ __pycache__/
 !/.gitignore
 !/.rgignore
 !/AGENTS.md
-!/CLAUDE.md
 !/README.md
-!/使用说明.md
 !/agent.py
 !/agent/
 /agent/*
@@ -33,7 +31,6 @@ __pycache__/
 !/R/
 /R/*
 !/R/*.R
-!/README.zh-CN.md
 !/examples/
 /examples/*
 !/examples/*.py
