@@ -13,7 +13,7 @@ A Python and R workflow for observational research. It connects a study question
 Use Python 3.10 or newer. The demo needs only the standard library. It uses temporary files and makes no network calls.
 
 ```bash
-git clone https://github.com/lrh2007519519-byte/clinical-research-agent.git
+git clone https://github.com/A-meiamzaing/clinical-research-agent.git
 cd clinical-research-agent
 python -m examples.ledger_demo
 ```
