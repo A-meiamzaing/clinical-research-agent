@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" role="img" aria-labelledby="title">
+<title id="title">From a clinical question to a reviewed research package</title>
+<rect width="1000" height="480" rx="18" fill="#0b2031"/>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#88dbce" d="M0 0L6 3L0 6Z"/></marker></defs>
+<g font-family="Segoe UI,Arial,sans-serif" fill="white">
+<text x="38" y="52" font-size="28" font-weight="bold">Clinical Research Agent</text>
+<text x="960" y="51" text-anchor="end" fill="#88dbce" font-size="16">SYSTEM ARCHITECTURE</text>
+<path fill="#173c52" d="M36 88H300V196H36Z M368 88H632V196H368Z M700 88H964V196H700Z M700 279H964V387H700Z M36 279H300V387H36Z"/>
+<rect x="368" y="279" width="264" height="108" fill="#155853"/>
+<g fill="none" stroke="#88dbce" stroke-width="3" marker-end="url(#a)"><path d="M300 142H362"/><path d="M632 142H694"/><path d="M832 196V273"/><path d="M700 333H638"/><path d="M368 333H306"/><path d="M500 279V202"/></g>
+<g font-size="21" font-weight="bold" text-anchor="middle">
+<text x="168" y="131">Study brief</text><text x="500" y="131">Python controller</text><text x="832" y="131">R analysis</text>
+<text x="832" y="321">Aggregate tables</text><text x="500" y="321">Results review</text><text x="168" y="321">Delivery review</text></g>
+<g fill="#d2eaf3" font-size="17" text-anchor="middle">
+<text x="168" y="164">Question, cohort, dates</text><text x="500" y="164">Permissions and versions</text><text x="832" y="164">Cohort filters and models</text>
+<text x="832" y="354">Estimates and counts</text><text x="500" y="354">Check sources and claims</text><text x="168" y="354">Drafts, figures and code</text></g>
+<text x="517" y="244" font-size="17" fill="#88dbce">Revise and rerun</text>
+<text x="38" y="442" font-size="19" fill="#88dbce">Offline demo</text><text x="177" y="442" font-size="19">Trace a reported estimate to its exact CSV cell before scientific review.</text></g></svg>
