@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.topic_gate import check_topic, prepare_topic, source_manifest, DIMENSIONS
+from agent.research.topic_gate import check_topic, prepare_topic, source_manifest, DIMENSIONS
 
 
 def dump(path, data):

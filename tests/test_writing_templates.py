@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from agent import writing_templates as wt
+from agent.writing import writing_templates as wt
 
 ROOT=Path(__file__).resolve().parents[1]
 

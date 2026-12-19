@@ -42,6 +42,6 @@ Fine-Gray块指定kind=finegray及preflight相对R路径，可另设preflight_ti
 
 ## 文档净化与渲染
 
-agent.docx_sanitize.audit只读检查孤立媒体、旧mailto、自定义属性及作者元数据；sanitize必须写不存在的新副本，保留当前有效图片、正文和DOI链接。新写作规则的交付验收实际执行audit，发现遗留则停止打包。净化不自动作用于历史交付。
+agent.delivery.docx_sanitize.audit只读检查孤立媒体、旧mailto、自定义属性及作者元数据；sanitize必须写不存在的新副本，保留当前有效图片、正文和DOI链接。新写作规则的交付验收实际执行audit，发现遗留则停止打包。净化不自动作用于历史交付。
 
 agent.render优先隐藏Word导出，120秒有界；本机已经安装LibreOffice时可回退，无自动安装。每次渲染使用独立临时目录，不把旧PDF冒充新输出。真实可读PDF再渲染各页；返回visual_review_completed=false，需在既有交付审阅中逐页确认。机器检测不能保证图文布局或学术表达正确。

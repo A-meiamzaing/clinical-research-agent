@@ -6,7 +6,8 @@ import hashlib
 import tempfile
 import unittest
 
-from agent import evidence_layout as layout, lite
+from agent.writing import evidence_layout as layout
+from agent.core import lite
 
 
 class LayoutTests(unittest.TestCase):
@@ -92,7 +93,7 @@ class LayoutTests(unittest.TestCase):
     def test_writing_ready_actually_checks_layout(self):
         self.value['displays'][0]['placement'] = 'supplement'
         self.save()
-        with patch('agent.lite.check_review', return_value={'recommendation': 'WRITE'}):
+        with patch('agent.core.lite.check_review', return_value={'recommendation': 'WRITE'}):
             with self.assertRaisesRegex(ValueError, '正文主分析'):
                 lite.writing_manifest(self.p.parent, self.p)
 

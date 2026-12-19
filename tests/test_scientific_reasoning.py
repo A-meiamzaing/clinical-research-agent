@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from agent import lite, scientific_reasoning as sr
+from agent.core import lite
+from agent.research import scientific_reasoning as sr
 from tests.test_peer_reference import make_peer_project
 from tests.test_evidence_sufficiency import make_sufficiency
 

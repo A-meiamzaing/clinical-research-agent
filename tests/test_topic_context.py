@@ -6,7 +6,8 @@ from io import BytesIO
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from agent import topic_context as tc, lite
+from agent.research import topic_context as tc
+from agent.core import lite
 
 
 class TopicContextTests(unittest.TestCase):
@@ -111,8 +112,8 @@ class TopicContextTests(unittest.TestCase):
         lite.write(first['packet'], task)
         with self.assertRaisesRegex(ValueError, '额外'):
             tc.validate_task(self.root, first['packet'])
-        from agent.deepseek_executor import execute
-        with patch('agent.deepseek_executor.urlopen') as request:
+        from agent.integrations.deepseek_executor import execute
+        with patch('agent.integrations.deepseek_executor.urlopen') as request:
             with self.assertRaises(ValueError):
                 execute(self.root, first['packet'])
             request.assert_not_called()
@@ -169,10 +170,10 @@ class TopicContextTests(unittest.TestCase):
         prompt = self.root / '验证/DeepSeek_harness/prompts/orchestrator.md'
         prompt.parent.mkdir(parents=True)
         prompt.write_text('SYNTHETIC_ROLE', encoding='utf-8')
-        from agent.deepseek_executor import execute
+        from agent.integrations.deepseek_executor import execute
         reply = dict(id='synthetic-response', choices=[dict(finish_reason='stop',
             message=dict(content=json.dumps(dict(status='PENDING', files=[]))))])
-        with patch('agent.deepseek_executor.urlopen', return_value=BytesIO(json.dumps(reply).encode())) as network:
+        with patch('agent.integrations.deepseek_executor.urlopen', return_value=BytesIO(json.dumps(reply).encode())) as network:
             execute(self.root, first['packet'])
             sent = json.loads(network.call_args.args[0].data)
         self.assertEqual(len(sent['messages']), 2)

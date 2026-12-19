@@ -1,6 +1,8 @@
 import copy
 import unittest
-from agent import lite,review_focus as rf,review_discussion as rd
+from agent.core import lite
+from agent.review import review_focus as rf
+from agent.review import review_discussion as rd
 from tests import test_review_discussion as fixture
 
 
@@ -31,7 +33,7 @@ class ReviewFocusTests(unittest.TestCase):
     def test_optional_polish_passes_without_author_response(self):
         from unittest.mock import patch
         self.review()
-        with patch('agent.r_review_gate._static',return_value=({},['author'])):
+        with patch('agent.review.r_review_gate._static',return_value=({},['author'])):
             self.assertEqual(lite.check_review(self.root,self.p,'results')['recommendation'],'WRITE')
         self.assertEqual(rd.prepare(self.p,'results')['status'],'NO_FINDINGS')
         self.assertFalse(rd.paths(self.p,'results')[1].exists())
@@ -46,7 +48,7 @@ class ReviewFocusTests(unittest.TestCase):
         lite.write(self.p/'方案/研究简表.json',brief);value=self.review()
         self.assertEqual(set(value['checks']),{'key_definitions_and_results','contribution_and_meaning','evidence_story'})
         self.assertIn('不要求该刊已发表相同具体问题',value['instructions'])
-        with patch('agent.r_review_gate._static',side_effect=AssertionError('Style audit must not block')):
+        with patch('agent.review.r_review_gate._static',side_effect=AssertionError('Style audit must not block')):
             lite.check_review(self.root,self.p,'results')
             self.results('1.02','.95','1.09','428185')
             value['input_sha256']=lite.manifest(self.p);lite.write(self.decision,value)
@@ -114,7 +116,7 @@ class ReviewFocusTests(unittest.TestCase):
         value=self.review()
         value['checks']['claims_and_value'].update(status='REVIEWED_ACCEPTABLE',reason='Observational limits are disclosed; claim stays associative')
         lite.write(self.decision,value)
-        with patch('agent.r_review_gate._static',return_value=({},['author'])):
+        with patch('agent.review.r_review_gate._static',return_value=({},['author'])):
             lite.check_review(self.root,self.p,'results')
 
     def test_acceptable_without_reason_is_not_a_skip(self):

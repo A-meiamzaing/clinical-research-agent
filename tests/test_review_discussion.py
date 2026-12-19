@@ -3,7 +3,8 @@ import copy
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from agent import lite, review_discussion as rd
+from agent.core import lite
+from agent.review import review_discussion as rd
 from tests import test_lite as lite_fixture
 
 
@@ -58,7 +59,7 @@ class ReviewDiscussionTests(unittest.TestCase):
         return review
 
     def check(self):
-        with patch('agent.r_review_gate._static', return_value=({}, ['author'])):
+        with patch('agent.review.r_review_gate._static', return_value=({}, ['author'])):
             return lite.check_review(self.root, self.p, 'results')
 
     def test_declined_false_alarm_can_close_by_independent_clarification(self):
@@ -162,7 +163,7 @@ class ReviewDiscussionTests(unittest.TestCase):
         response = self.respond()
         response['round'] = 2
         lite.write(self.response_path, response)
-        with patch('agent.r_execution.run_script') as execute:
+        with patch('agent.analysis.r_execution.run_script') as execute:
             with self.assertRaisesRegex(ValueError, '唯一一轮'):
                 rd.response_check(self.p, 'results', lite.manifest(self.p))
             execute.assert_not_called()

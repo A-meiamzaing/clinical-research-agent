@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from agent import r_preflight as pre
+from agent.analysis import r_preflight as pre
 
 ROOT = Path(__file__).resolve().parents[1]
 RSCRIPT = Path('C:/Program Files/R/R-4.6.1/bin/Rscript.exe')

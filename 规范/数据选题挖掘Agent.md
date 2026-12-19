@@ -4,7 +4,7 @@
 
 ## 输入与接口
 
-Python 接口：`agent.opportunity_miner.run(root: Path, output_dir: Path) -> dict`。
+Python 接口：`agent.research.opportunity_miner.run(root: Path, output_dir: Path) -> dict`。
 
 仅允许读取 R 产出的 `资料/字段目录.csv`、`资料/输入文件.csv`、`配置/项目队列.csv` 和本角色的 `配置/选题维度.json`。既有研究只检查已知脚本和报告的路径元数据，语义比较由独立阅读完成。不读取三份原始 CSV 个人行，不扫描个人记录，不估计人数、事件、效应和统计显著性。
 

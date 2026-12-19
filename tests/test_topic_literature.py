@@ -8,9 +8,9 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from agent import daily_knowledge as kb
-from agent import topic_literature as tl
-from agent.topic_context import validate_task
+from agent.literature import daily_knowledge as kb
+from agent.literature import topic_literature as tl
+from agent.research.topic_context import validate_task
 import test_daily_knowledge as fixtures
 
 XML=fixtures.XML

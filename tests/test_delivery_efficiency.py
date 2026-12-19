@@ -2,8 +2,9 @@ import json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from datetime import datetime,timezone
-from agent import lite,delivery_flow
-from agent.hash_diff import changed_keys
+from agent.core import lite
+from agent.delivery import delivery_flow
+from agent.core.hash_diff import changed_keys
 from tests import test_journal_focus as journal_fixture
 
 class EfficiencyTests(unittest.TestCase):
@@ -21,13 +22,13 @@ class EfficiencyTests(unittest.TestCase):
             for name,content in [('方案/研究简表.json',json.dumps({'delivery_flow_version':1})),('交付/manuscript.docx','candidate'),('结果/主要结果汇总.csv','n\n2')]:
                 (p/name).parent.mkdir(parents=True,exist_ok=True);(p/name).write_text(content,encoding='utf-8')
             spec=p/'selfcheck.json';spec.write_text(json.dumps(dict(content_ready=True,visual_ready=True,context_id='author',notes='Actual self-check evidence')),encoding='utf-8')
-            with patch('agent.delivery_assembly.check',return_value={}):delivery_flow.freeze(p,spec)
+            with patch('agent.delivery.delivery_assembly.check',return_value={}):delivery_flow.freeze(p,spec)
             delivery_flow.require_frozen(p)
             (p/'交付/manuscript.docx').write_text('changed')
             with self.assertRaisesRegex(ValueError,'changed_keys.*manuscript'):delivery_flow.require_frozen(p)
 
     def test_staged_companions_cannot_skip_journal_binding(self):
-        with patch.object(delivery_flow,'require_frozen',return_value={}),patch.object(delivery_flow,'enabled',return_value=True),patch('agent.journal_focus.check',return_value={'status':'LEGACY_POLICY'}):
+        with patch.object(delivery_flow,'require_frozen',return_value={}),patch.object(delivery_flow,'enabled',return_value=True),patch('agent.writing.journal_focus.check',return_value={'status':'LEGACY_POLICY'}):
             with self.assertRaisesRegex(ValueError,'期刊推荐'):delivery_flow.build_companions('.', '.', 'unused.json')
 
 class ProbeTests(unittest.TestCase):
@@ -37,7 +38,7 @@ class ProbeTests(unittest.TestCase):
         self.root=self.fixture.root;self.profile=self.fixture.profile;self.fetch=self.fixture.fetch
 
     def test_collection_reuses_verified_same_day_cache(self):
-        from agent import journal_focus as jf
+        from agent.writing import journal_focus as jf
         self.profile()
         calls=[]
         def fetch(endpoint,params,key):
@@ -46,8 +47,8 @@ class ProbeTests(unittest.TestCase):
         self.assertTrue(result['reused']);self.assertEqual(len(calls),1);self.assertEqual(calls[0][1]['retmax'],0)
 
     def test_alias_probed_before_fetching_and_mapping_cached(self):
-        from agent import journal_focus as jf
-        from agent.daily_knowledge import save
+        from agent.writing import journal_focus as jf
+        from agent.literature.daily_knowledge import save
         save(self.root/'alias.json',dict(journal='Unindexed name',journal_aliases=['Indexed Journal'],data_level='SYNTHETIC'))
         calls=[]
         def fetch(endpoint,params,key):

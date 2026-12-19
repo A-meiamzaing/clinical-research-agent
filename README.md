@@ -18,7 +18,7 @@ cd clinical-research-agent
 python -m examples.ledger_demo
 ```
 
-The [demo](examples/ledger_demo.py) calls the same [ledger validator](src/agent/result_ledger.py) used by the project. It creates a fictional model output, introduces a deliberate error in the ledger and simulates an author correcting the entry.
+The [demo](examples/ledger_demo.py) calls the same [ledger validator](agent/analysis/result_ledger.py) used by the project. It creates a fictional model output, introduces a deliberate error in the ledger and simulates an author correcting the entry.
 
 ```text
 SOURCE   model.csv | term=x | hr=1.20 | synthetic data
@@ -29,17 +29,31 @@ REVIEW   Scientific interpretation: PENDING
 
 The validator checks the file fingerprint, finds one row by its key and compares the declared value with the named column. A matching value still leaves the cohort definition, model assumptions and interpretation open to review.
 
+## Project layout
+
+| Package | Responsibility |
+| --- | --- |
+| [agent/core](agent/core/) | Task coordination, paths and workspace state |
+| [agent/literature](agent/literature/) | Search, retrieval and literature tracking |
+| [agent/research](agent/research/) | Study design and feasibility |
+| [agent/analysis](agent/analysis/) | R execution and aggregate result checks |
+| [agent/review](agent/review/) | Methodology, evidence and independent review |
+| [agent/writing](agent/writing/) | Writing plans, tables and templates |
+| [agent/visualization](agent/visualization/) | Figure planning and rendering |
+| [agent/delivery](agent/delivery/) | Document assembly, revisions and release |
+| [agent/integrations](agent/integrations/) | Model executors and validation harness |
+
 ## How it works
 
 Consider a researcher asking whether a baseline measurement is associated with infection. A first hospital admission and survival after admission require different starting dates and different populations. The study brief makes those choices explicit before analysis.
 
 | Stage | Responsibility | Source |
 | --- | --- | --- |
-| Scope the study | Define eligibility, exposure, outcomes and time zero. | [Study design](src/agent/research_design.py) |
-| Coordinate execution | Check execution permissions and record the R script version. | [CLI](agent.py) and [lightweight workflow](src/agent/lite.py) |
+| Scope the study | Define eligibility, exposure, outcomes and time zero. | [Study design](agent/research/research_design.py) |
+| Coordinate execution | Check execution permissions and record the R script version. | [CLI](agent.py) and [lightweight workflow](agent/core/lite.py) |
 | Analyze | R handles cohort operations and statistical computations in the configured workspace. | [R utilities](R/) |
-| Check evidence | Match reported numbers to aggregate tables and check counts and intervals. | [Ledger](src/agent/result_ledger.py) and [numeric checks](src/agent/result_invariants.py) |
-| Review and deliver | Review the interpretation, then check documents, figures and package contents. | [Review](src/agent/review_gate.py) and [assembly](src/agent/delivery_assembly.py) |
+| Check evidence | Match reported numbers to aggregate tables and check counts and intervals. | [Ledger](agent/analysis/result_ledger.py) and [numeric checks](agent/analysis/result_invariants.py) |
+| Review and deliver | Review the interpretation, then check documents, figures and package contents. | [Review](agent/review/review_gate.py) and [assembly](agent/delivery/delivery_assembly.py) |
 
 The controller can block a run when its script changes during execution. A reviewer can request revisions or stop a project before writing. The exact checks depend on the workflow version.
 

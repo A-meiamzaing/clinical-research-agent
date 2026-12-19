@@ -6,7 +6,9 @@ import unittest
 import io
 import json
 
-from agent import lite, evidence_layout as layout, evidence_sufficiency as suff
+from agent.core import lite
+from agent.writing import evidence_layout as layout
+from agent.review import evidence_sufficiency as suff
 from tests.test_peer_reference import make_peer_project
 from tests.test_evidence_sufficiency import make_sufficiency
 from tests import test_evidence_layout as layout_fixture
@@ -63,13 +65,13 @@ class ResearchQualityIntegrationTests(unittest.TestCase):
 
     def test_generic_pass_cannot_replace_quality_signoff(self):
         self.result_review(sign_quality=False)
-        with patch('agent.r_review_gate._static', return_value=({}, ['author'])):
+        with patch('agent.review.r_review_gate._static', return_value=({}, ['author'])):
             with self.assertRaisesRegex(ValueError, '充分性语义证据'):
                 lite.check_review(self.p.parent, self.p, 'results')
 
     def test_actual_result_review_and_writing_ready(self):
         self.result_review()
-        with patch('agent.r_review_gate._static', return_value=({}, ['author'])):
+        with patch('agent.review.r_review_gate._static', return_value=({}, ['author'])):
             checked = lite.check_review(self.p.parent, self.p, 'results')
             self.assertEqual(checked['status'], 'REVIEW_RECORDED')
             approved = lite.writing_manifest(self.p.parent, self.p)
@@ -92,7 +94,7 @@ class ResearchQualityIntegrationTests(unittest.TestCase):
         self.assessment['verdict'] = 'UNSUPPORTED'
         lite.write(self.p / suff.SOURCE, self.assessment)
         self.result_review()
-        with patch('agent.r_review_gate._static', return_value=({}, ['author'])):
+        with patch('agent.review.r_review_gate._static', return_value=({}, ['author'])):
             with self.assertRaisesRegex(ValueError, '关键证据尚不足'):
                 lite.writing_manifest(self.p.parent, self.p)
 
@@ -100,13 +102,13 @@ class ResearchQualityIntegrationTests(unittest.TestCase):
         self.result_review()
         self.value['narrative']['contribution'] = 'A completely different clinical prediction claim'
         self.save()
-        with patch('agent.r_review_gate._static', return_value=({}, ['author'])):
+        with patch('agent.review.r_review_gate._static', return_value=({}, ['author'])):
             with self.assertRaisesRegex(ValueError, '贡献定位'):
                 lite.writing_manifest(self.p.parent, self.p)
         self.value['narrative']['contribution'] = self.assessment['contribution']
         self.value['claims'][0]['source']['selector'] = {'term': 'x'}
         self.save()
-        with patch('agent.r_review_gate._static', return_value=({}, ['author'])):
+        with patch('agent.review.r_review_gate._static', return_value=({}, ['author'])):
             with self.assertRaisesRegex(ValueError, '主要证据不同'):
                 lite.writing_manifest(self.p.parent, self.p)
 
@@ -144,7 +146,7 @@ class ResearchQualityIntegrationTests(unittest.TestCase):
         created = lite.prepare_review(self.p.parent, self.p, 'results')
         self.assertEqual(lite.read(created['packet'])['verdict'], 'PENDING')
         self.result_review()
-        with patch('agent.r_review_gate._static', return_value=({}, ['author'])):
+        with patch('agent.review.r_review_gate._static', return_value=({}, ['author'])):
             with self.assertRaisesRegex(ValueError, '关键证据尚不足'):
                 lite.writing_manifest(self.p.parent, self.p)
 

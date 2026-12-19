@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent import claude_code_executor as cc
+from agent.integrations import claude_code_executor as cc
 
 
 class FakeRun:
@@ -66,15 +66,15 @@ class BoundaryTests(unittest.TestCase):
         t = task(frozen={'结果/a.csv': '0' * 64})
         p = self.root / '内部运行/changed.json'
         p.write_text(json.dumps(t, ensure_ascii=False), encoding='utf-8')
-        with patch('agent.production.authorize_model_task'):
+        with patch('agent.delivery.production.authorize_model_task'):
             with self.assertRaisesRegex(ValueError, '冻结后改变'):
                 cc.execute(self.root, p)
 
     def test_no_tool_fresh_context_flags_and_usage(self):
         run = FakeRun(self._valid_cli())
-        with patch('agent.production.authorize_model_task'), \
-                patch('agent.claude_code_executor.shutil.which', return_value='/fake/claude'), \
-                patch('agent.claude_code_executor.subprocess.run', run):
+        with patch('agent.delivery.production.authorize_model_task'), \
+                patch('agent.integrations.claude_code_executor.shutil.which', return_value='/fake/claude'), \
+                patch('agent.integrations.claude_code_executor.subprocess.run', run):
             out = cc.execute(self.root, self.pkt)
         command = FakeRun.last[0][0]
         self.assertIn('--bare', command)
@@ -94,7 +94,7 @@ class BoundaryTests(unittest.TestCase):
         payload['stop_reason'] = 'tool_use'
         payload['structured_output'] = {'verdict': 'PASS', 'summary': 'ok',
                                         'blocking_findings': [], 'recommendation': 'WRITE'}
-        with patch('agent.production.authorize_model_task'),                 patch('agent.claude_code_executor.shutil.which', return_value='/fake/claude'),                 patch('agent.claude_code_executor.subprocess.run', FakeRun(payload)):
+        with patch('agent.delivery.production.authorize_model_task'),                 patch('agent.integrations.claude_code_executor.shutil.which', return_value='/fake/claude'),                 patch('agent.integrations.claude_code_executor.subprocess.run', FakeRun(payload)):
             out = cc.execute(self.root, self.pkt)
         self.assertTrue(out['valid_output_received'])
         receipt = json.loads((self.pkt.parent / '任务_调用凭据.json').read_text(encoding='utf-8'))
@@ -103,16 +103,16 @@ class BoundaryTests(unittest.TestCase):
     def test_tool_use_without_structured_rejected(self):
         payload = self._valid_cli()
         payload['stop_reason'] = 'tool_use'
-        with patch('agent.production.authorize_model_task'),                 patch('agent.claude_code_executor.shutil.which', return_value='/fake/claude'),                 patch('agent.claude_code_executor.subprocess.run', FakeRun(payload)):
+        with patch('agent.delivery.production.authorize_model_task'),                 patch('agent.integrations.claude_code_executor.shutil.which', return_value='/fake/claude'),                 patch('agent.integrations.claude_code_executor.subprocess.run', FakeRun(payload)):
             with self.assertRaises(RuntimeError):
                 cc.execute(self.root, self.pkt)
 
     def test_truncated_output_not_accepted(self):
         payload = self._valid_cli()
         payload['stop_reason'] = 'max_tokens'
-        with patch('agent.production.authorize_model_task'), \
-                patch('agent.claude_code_executor.shutil.which', return_value='/fake/claude'), \
-                patch('agent.claude_code_executor.subprocess.run', FakeRun(payload)):
+        with patch('agent.delivery.production.authorize_model_task'), \
+                patch('agent.integrations.claude_code_executor.shutil.which', return_value='/fake/claude'), \
+                patch('agent.integrations.claude_code_executor.subprocess.run', FakeRun(payload)):
             with self.assertRaises(RuntimeError):
                 cc.execute(self.root, self.pkt)
         self.assertFalse((self.pkt.parent / '任务_回包.json').read_text(encoding='utf-8').find('VALID_OUTPUT') >= 0)
@@ -122,9 +122,9 @@ class BoundaryTests(unittest.TestCase):
         result = json.loads(payload['result'])
         result['files'] = [{'path': '../outside.txt', 'content': 'x'}]
         payload['result'] = json.dumps(result)
-        with patch('agent.production.authorize_model_task'), \
-                patch('agent.claude_code_executor.shutil.which', return_value='/fake/claude'), \
-                patch('agent.claude_code_executor.subprocess.run', FakeRun(payload)):
+        with patch('agent.delivery.production.authorize_model_task'), \
+                patch('agent.integrations.claude_code_executor.shutil.which', return_value='/fake/claude'), \
+                patch('agent.integrations.claude_code_executor.subprocess.run', FakeRun(payload)):
             with self.assertRaises(ValueError):
                 cc.execute(self.root, self.pkt)
 

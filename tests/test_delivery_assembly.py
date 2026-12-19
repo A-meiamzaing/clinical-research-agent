@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 from docx import Document
 from PIL import Image
-from agent import lite, delivery_assembly as da
+from agent.core import lite
+from agent.delivery import delivery_assembly as da
 
 
 class AssemblyTests(unittest.TestCase):
@@ -229,7 +230,7 @@ class AssemblyTests(unittest.TestCase):
     def test_delivery_validation_checks_assembly_before_expensive_review(self):
         from unittest.mock import patch
         self.edit('中文稿.docx',lambda d:setattr(d.paragraphs[1],'text','After blood: 18.5%'))
-        with patch('agent.lite.writing_manifest') as review:
+        with patch('agent.core.lite.writing_manifest') as review:
             with self.assertRaises(ValueError):lite.validate_delivery(self.p,self.p)
             review.assert_not_called()
 

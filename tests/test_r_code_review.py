@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent.r_code_review import audit_mapping, audit_source, trusted_official_helpers
+from agent.review.r_code_review import audit_mapping, audit_source, trusted_official_helpers
 
 
 class RCodeReviewTests(unittest.TestCase):
@@ -51,7 +51,7 @@ print(y)
             helper.write_text('# Synthetic tool fixture only\n', encoding='utf-8')
             source = 'source(' + json.dumps(helper.as_posix()) + ')\n'
             trust = {str(helper.resolve()): hashlib.sha256(helper.read_bytes()).hexdigest()}
-            with patch('agent.r_code_review.Path.home', return_value=root):
+            with patch('agent.review.r_code_review.Path.home', return_value=root):
                 self.assertEqual(audit_source(source)['status'], 'REVISE')
                 self.assertEqual(audit_source(source, trust)['status'], 'STATIC_OK')
                 self.assertEqual(audit_source(source, {str(helper.resolve()): '0' * 64})['status'], 'REVISE')
@@ -72,7 +72,7 @@ print(y)
                         'source(' + json.dumps(local.as_posix()) + ')',
                         'source(' + literal + ', local=TRUE)', 'evil::source(' + literal + ')',
                         'x$source(' + literal + ')', 'sys.source(' + literal + ', globalenv())')
-            with patch('agent.r_code_review.Path.home', return_value=root):
+            with patch('agent.review.r_code_review.Path.home', return_value=root):
                 for source in examples:
                     with self.subTest(source=source):
                         self.assertEqual(audit_source(source, trust)['status'], 'REVISE')
@@ -85,7 +85,7 @@ print(y)
             helper.write_text('# Synthetic tool fixture only\n', encoding='utf-8')
             source = 'source(' + json.dumps(helper.as_posix()) + ')\n'
             trust = {str(helper.resolve()): hashlib.sha256(helper.read_bytes()).hexdigest()}
-            with patch('agent.r_code_review.Path.home', return_value=root):
+            with patch('agent.review.r_code_review.Path.home', return_value=root):
                 for extra in ('f <- function(x) x', 'for (x in 1:2) print(x)',
                               'tryCatch(x, error=stop)', 'eval(x)', 'lapply(x, print)'):
                     with self.subTest(extra=extra):
@@ -98,7 +98,7 @@ print(y)
     def test_helper_registration_is_pinned_and_no_missing_file_exemption(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            with patch('agent.r_code_review.Path.home', return_value=root):
+            with patch('agent.review.r_code_review.Path.home', return_value=root):
                 self.assertEqual(trusted_official_helpers(), {})
                 helper = root / '.agents/skills/nature-figure/scripts/panel_alignment.R'
                 helper.parent.mkdir(parents=True)

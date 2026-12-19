@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from zipfile import ZipFile, ZIP_DEFLATED
 from lxml import etree as ET
-from agent.docx_sanitize import audit, sanitize, REL, OFFICE, WORD, CORE, DC
+from agent.delivery.docx_sanitize import audit, sanitize, REL, OFFICE, WORD, CORE, DC
 
 
 class SanitizeTests(TestCase):

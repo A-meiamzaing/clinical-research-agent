@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase,main
 import json
-from agent.visual_review import DOCUMENTS,prepare_review_batch,merge_review_results
+from agent.review.visual_review import DOCUMENTS,prepare_review_batch,merge_review_results
 
 
 class VisualReviewTests(TestCase):

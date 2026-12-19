@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent.research_design import INPUTS, DIMENSIONS, QUESTION_FIELDS, ROUTES, JOURNAL_IDS
-from agent.research_design import check_design, input_issues, source_manifest, prepare
+from agent.research.research_design import INPUTS, DIMENSIONS, QUESTION_FIELDS, ROUTES, JOURNAL_IDS
+from agent.research.research_design import check_design, input_issues, source_manifest, prepare
 
 
 class DesignTests(unittest.TestCase):

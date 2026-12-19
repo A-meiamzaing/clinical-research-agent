@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from agent.workflow import validate_contracts, affected_stages
+from agent.core.workflow import validate_contracts, affected_stages
 spec = importlib.util.spec_from_file_location('workflow_control', ROOT / 'agent.py')
 control = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(control)
@@ -91,7 +91,7 @@ class ScopeTests(unittest.TestCase):
 
     def test_current_scope_blocks_models_before_any_scientific_action(self):
         with patch.object(control, 'run_r') as run, \
-             patch('agent.research_design.check_design') as design:
+             patch('agent.research.research_design.check_design') as design:
             with self.assertRaisesRegex(ValueError, '系统优化阶段'):
                 control.analyze_project('UKB999')
             run.assert_not_called()

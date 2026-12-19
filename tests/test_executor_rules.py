@@ -6,8 +6,8 @@ import shutil
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
-from agent.deepseek_executor import execute
-from agent import writing_templates as wt
+from agent.integrations.deepseek_executor import execute
+from agent.writing import writing_templates as wt
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -31,7 +31,7 @@ class ExecutorRuleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);task=self.make_task(root,'executor','figure_final')
             response=dict(choices=[dict(finish_reason='stop',message={'content':'{"status":"PENDING","files":[]}'})])
-            with patch('agent.deepseek_executor.urlopen',return_value=BytesIO(json.dumps(response).encode())) as network:
+            with patch('agent.integrations.deepseek_executor.urlopen',return_value=BytesIO(json.dumps(response).encode())) as network:
                 execute(root,task)
             payload=json.loads(network.call_args.args[0].data)
             self.assertEqual(payload['model'],'deepseek-flash')
@@ -47,7 +47,7 @@ class ExecutorRuleTests(unittest.TestCase):
             with self.subTest(role=role,phase=phase),tempfile.TemporaryDirectory() as directory:
                 root=Path(directory);task=self.make_task(root,role,phase)
                 response=dict(choices=[dict(finish_reason='stop',message={'content':'{"status":"PENDING","files":[]}'})])
-                with patch('agent.language_audit.load_writing_skills',return_value=[]),patch('agent.writing_templates.load',return_value=actual_style),patch('agent.deepseek_executor.urlopen',return_value=BytesIO(json.dumps(response).encode())) as network:
+                with patch('agent.review.language_audit.load_writing_skills',return_value=[]),patch('agent.writing.writing_templates.load',return_value=actual_style),patch('agent.integrations.deepseek_executor.urlopen',return_value=BytesIO(json.dumps(response).encode())) as network:
                     execute(root,task)
                 system=json.loads(network.call_args.args[0].data)['messages'][0]['content']
                 for name in [wt.ARGUMENT_LIBRARY,wt.FIGURE_LIBRARY]:
@@ -59,13 +59,13 @@ class ExecutorRuleTests(unittest.TestCase):
     def test_old_pro_task_cannot_override_current_flash_configuration(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);task=self.make_task(root,'executor','figure_final',model='deepseek-v4-pro')
-            with patch('agent.deepseek_executor.urlopen') as network:
+            with patch('agent.integrations.deepseek_executor.urlopen') as network:
                 with self.assertRaisesRegex(ValueError,'当前用户配置'):execute(root,task)
             network.assert_not_called()
             self.assertFalse((root/'task_调用凭据.json').exists())
 
     def test_matrix_writer_actually_receives_reasoning_and_trace_instructions(self):
-        from agent.writing_matrix import BUNDLE
+        from agent.writing.writing_matrix import BUNDLE
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);task=self.make_task(root,'executor','writing')
             shutil.copy2(ROOT/wt.WRITING_REASONING,root/wt.WRITING_REASONING)
@@ -73,9 +73,9 @@ class ExecutorRuleTests(unittest.TestCase):
             value['input_files']={'x':dict(path=BUNDLE,data_level='SYNTHETIC')}
             task.write_text(json.dumps(value),encoding='utf-8')
             response=dict(choices=[dict(finish_reason='stop',message={'content':'{"status":"PENDING","files":[]}'})])
-            with patch('agent.language_audit.load_writing_skills',return_value=[]), \
-                    patch('agent.writing_templates.load',return_value={'content':'STYLE','hashes':{}}), \
-                    patch('agent.deepseek_executor.urlopen',return_value=BytesIO(json.dumps(response).encode())) as network:
+            with patch('agent.review.language_audit.load_writing_skills',return_value=[]), \
+                    patch('agent.writing.writing_templates.load',return_value={'content':'STYLE','hashes':{}}), \
+                    patch('agent.integrations.deepseek_executor.urlopen',return_value=BytesIO(json.dumps(response).encode())) as network:
                 execute(root,task)
             system=json.loads(network.call_args.args[0].data)['messages'][0]['content']
             self.assertIn((ROOT/wt.WRITING_REASONING).read_text(encoding='utf-8'),system)
@@ -108,12 +108,12 @@ class ExecutorRuleTests(unittest.TestCase):
                 inputs={'x': 'SYNTHETIC: no clinical data'})), encoding='utf-8')
             response = dict(id='synthetic-response', choices=[dict(finish_reason='stop',
                 message={'content': json.dumps({'status':'PENDING','files':[]})})])
-            with patch('agent.language_audit.load_writing_skills', return_value=[{
+            with patch('agent.review.language_audit.load_writing_skills', return_value=[{
                     'path':'参考代码/写作Skill/mock/SKILL.md','sha256':'synthetic-hash',
                     'content':'VERIFIED_SKILL_TEXT'}]), \
-                 patch('agent.writing_templates.load', return_value={'content':'VERIFIED_100_PAPER_STYLE',
+                 patch('agent.writing.writing_templates.load', return_value={'content':'VERIFIED_100_PAPER_STYLE',
                      'hashes':{'模板/学术写作风格/共同写作风格.md':'synthetic-style-hash'}}), \
-                 patch('agent.deepseek_executor.urlopen', return_value=BytesIO(json.dumps(response).encode())) as network:
+                 patch('agent.integrations.deepseek_executor.urlopen', return_value=BytesIO(json.dumps(response).encode())) as network:
                 execute(root, task)
                 payload = json.loads(network.call_args.args[0].data)
                 system = payload['messages'][0]['content']

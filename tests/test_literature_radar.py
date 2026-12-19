@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from agent import literature_radar as radar
-from agent.quality_review import prepare_review
+from agent.literature import literature_radar as radar
+from agent.review.quality_review import prepare_review
 
 
 class RadarTests(unittest.TestCase):

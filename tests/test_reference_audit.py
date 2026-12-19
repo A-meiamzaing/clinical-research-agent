@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from agent.reference_audit import FIELDS, W, audit, check_references, normal_doi
+from agent.review.reference_audit import FIELDS, W, audit, check_references, normal_doi
 
 
 def write_docx(path, count, body=None, overrides=None, native=False):

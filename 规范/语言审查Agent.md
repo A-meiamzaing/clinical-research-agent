@@ -4,7 +4,7 @@
 
 ## 工具与输入
 
-Python 接口 `audit(root: Path, project_root: Path, output_dir: Path) -> dict`，位于 `src/agent/language_audit.py`。主控传入时间与项目命名的输出目录。本工具只读取稿件，不读取原始个体 CSV，不更改稿件。支持 DOCX、MD、TXT；DOCX 包含正文、表格、页眉页脚文本。段落/物理行与句子编号提供稳定位置，每份稿件附 SHA256。
+Python 接口 `audit(root: Path, project_root: Path, output_dir: Path) -> dict`，位于 `agent/review/language_audit.py`。主控传入时间与项目命名的输出目录。本工具只读取稿件，不读取原始个体 CSV，不更改稿件。支持 DOCX、MD、TXT；DOCX 包含正文、表格、页眉页脚文本。段落/物理行与句子编号提供稳定位置，每份稿件附 SHA256。
 
 四类必需稿件为 manuscript、中文稿、cover_letter、supplementary_material，文件名可使用规范里的别名。缺稿、空稿及带 INSERT/TBD/待填写等占位内容时报错，不假装完成审查。同一角色存在多个格式时全部审查，防止遗漏 DOCX 与文本稿差异。
 

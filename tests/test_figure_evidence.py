@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent.figure_evidence import TOOLS, check_figure_evidence
+from agent.visualization.figure_evidence import TOOLS, check_figure_evidence
 
 
 def sha(path):
@@ -142,7 +142,7 @@ class FigureEvidenceTests(unittest.TestCase):
         self.figure['plotting_lines'] = [2, 7]
         self.figure['reports']['source'] = self.report('source')
         self.save()
-        with patch('agent.r_code_review.Path.home', return_value=self.root):
+        with patch('agent.review.r_code_review.Path.home', return_value=self.root):
             self.assertEqual(self.check()['status'], 'EVIDENCE_BOUND')
             helper.write_text('# CHANGED SYNTHETIC TOOL', encoding='utf-8')
             # Tool changes must invalidate frozen pre-review fingerprints; this

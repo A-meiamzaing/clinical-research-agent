@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent.result_value import (prepare, check_result_value, source_manifest, input_issues,
+from agent.review.result_value import (prepare, check_result_value, source_manifest, input_issues,
                                 policy_issues, DIMENSIONS, FLAGS, POLICY, EXECUTION, DECISION)
 
 

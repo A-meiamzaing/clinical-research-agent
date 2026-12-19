@@ -13,8 +13,8 @@ sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location("ukb_control", ROOT / "agent.py")
 control = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(control)
-from agent.documents import patch_document, sha256
-from agent import pubmed
+from agent.delivery.documents import patch_document, sha256
+from agent.literature import pubmed
 
 
 class BoundaryTests(unittest.TestCase):

@@ -6,7 +6,7 @@ import json
 import tempfile
 import unittest
 
-from agent import lite
+from agent.core import lite
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('lite_control', ROOT / 'agent.py')
@@ -53,7 +53,7 @@ class LiteTests(unittest.TestCase):
         with patch.object(control, 'ROOT', self.root), \
              patch.object(control, 'project_root', return_value=self.p), \
              patch.object(control, 'run_r') as run, \
-             patch('agent.research_design.check_design', side_effect=AssertionError('old gate')):
+             patch('agent.research.research_design.check_design', side_effect=AssertionError('old gate')):
             value = control.analyze_project('UKB999')
             run.assert_called_once_with(self.script)
             self.assertFalse(value['counts_as_completed_paper'])
@@ -128,7 +128,7 @@ class LiteTests(unittest.TestCase):
         self.assertNotEqual(before, lite.scientific_sha(self.script))
 
     def test_stop_decision_prevents_manuscript_production(self):
-        with patch('agent.lite.check_review', return_value={'recommendation': 'STOP'}):
+        with patch('agent.core.lite.check_review', return_value={'recommendation': 'STOP'}):
             with self.assertRaisesRegex(ValueError, '停止'):
                 lite.writing_manifest(self.root, self.p)
 
@@ -147,7 +147,7 @@ class LiteTests(unittest.TestCase):
 
     def test_shifted_baseline_table_rejected_before_publication(self):
         from docx import Document
-        from agent.template_contracts import add_named_table
+        from agent.writing.template_contracts import add_named_table
         (self.p / '结果/基线特征汇总.csv').write_text('characteristic,All,Q1\nn,100,50\n', encoding='utf-8')
         delivery = self.p / '交付'
         delivery.mkdir()
@@ -158,7 +158,7 @@ class LiteTests(unittest.TestCase):
                 add_named_table(doc, [{'characteristic': '100', 'All': '50', 'Q1': 'NA'}],
                                 ['characteristic', 'All', 'Q1'])
             doc.save(delivery / (name + '.docx'))
-        with patch('agent.lite.writing_manifest'), patch('agent.lite.check_replay'), patch('agent.lite.check_review'):
+        with patch('agent.core.lite.writing_manifest'), patch('agent.core.lite.check_replay'), patch('agent.core.lite.check_review'):
             with self.assertRaisesRegex(ValueError, '变量标签缺失或数值列错位'):
                 lite.validate_delivery(self.root, self.p)
 
@@ -176,7 +176,7 @@ class LiteTests(unittest.TestCase):
                 for i in range(1, 39):
                     doc.add_paragraph(f'{i}. Synthetic reference, no real publication claimed.')
             doc.save(delivery / (name + '.docx'))
-        with patch('agent.lite.writing_manifest'), patch('agent.lite.check_replay'), patch('agent.lite.check_review'):
+        with patch('agent.core.lite.writing_manifest'), patch('agent.core.lite.check_replay'), patch('agent.core.lite.check_review'):
             with self.assertRaisesRegex(ValueError, '实际引用'):
                 lite.validate_delivery(self.root, self.p)
 

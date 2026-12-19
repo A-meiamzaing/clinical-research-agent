@@ -5,8 +5,8 @@ from unittest import TestCase,main
 from unittest.mock import patch
 import json
 import pymupdf as fitz
-from agent.pdf_preflight import scan_pdf
-from agent.render import render_docx
+from agent.delivery.pdf_preflight import scan_pdf
+from agent.visualization.render import render_docx
 
 
 class PreflightTests(TestCase):
@@ -31,13 +31,13 @@ class PreflightTests(TestCase):
 
     def test_missing_pymupdf_is_not_run_not_a_clean_scan(self):
         p=self.base/'test.pdf';p.write_bytes(b'SYNTHETIC')
-        with patch('agent.pdf_preflight.importlib.import_module',side_effect=ImportError):r=scan_pdf(p)
+        with patch('agent.delivery.pdf_preflight.importlib.import_module',side_effect=ImportError):r=scan_pdf(p)
         self.assertEqual(r['status'],'NOT_RUN');self.assertFalse(r['visual_review_completed'])
 
     def test_render_docx_actually_returns_and_writes_preflight(self):
         source=self.base/'source.docx';source.write_bytes(b'SYNTHETIC')
         def export(source,pdf):self.make_pdf(pdf);return 'SYNTHETIC_TEST_RENDERER'
-        with patch('agent.render._export_pdf',side_effect=export):r=render_docx(source,self.base/'out')
+        with patch('agent.visualization.render._export_pdf',side_effect=export):r=render_docx(source,self.base/'out')
         self.assertEqual(r['pages'],3);self.assertEqual(r['preflight']['priority_pages'],[1,2])
         self.assertTrue(Path(r['preflight_path']).exists());self.assertFalse(r['visual_review_completed'])
 

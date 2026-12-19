@@ -2,7 +2,8 @@
 import unittest
 from unittest.mock import patch
 
-from agent import evidence_layout as layout, lite
+from agent.writing import evidence_layout as layout
+from agent.core import lite
 from tests import test_evidence_layout as base_layout
 
 
@@ -121,8 +122,8 @@ class MatureWritingTests(unittest.TestCase):
         target.write_bytes(b'SYNTHETIC ONLY')
         for name in ('集中审阅_results', '最终图表检查', '干净复跑'):
             lite.write(self.p / ('复核/' + name + '.json'), {})
-        with patch('agent.evidence_sufficiency.check', return_value={'sources': {}, 'verdict': 'SUFFICIENT'}), \
-                patch('agent.evidence_sufficiency.check_writing'):
+        with patch('agent.review.evidence_sufficiency.check', return_value={'sources': {}, 'verdict': 'SUFFICIENT'}), \
+                patch('agent.review.evidence_sufficiency.check_writing'):
             packet = lite.prepare_review(self.p.parent, self.p, 'delivery')
         value = lite.read(packet['packet'])
         self.assertEqual(set(value['writing_review']), set(layout.review_items(self.p)))

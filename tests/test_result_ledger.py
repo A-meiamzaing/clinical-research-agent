@@ -5,8 +5,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from agent.result_ledger import check_result_ledger
-from agent.result_invariants import issues
+from agent.analysis.result_ledger import check_result_ledger
+from agent.analysis.result_invariants import issues
 
 
 class ResultLedgerTests(unittest.TestCase):

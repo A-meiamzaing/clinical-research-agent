@@ -5,9 +5,9 @@ import tempfile
 import unittest
 from datetime import datetime,timedelta
 from pathlib import Path
-from agent import journal_focus as jf
-from agent.daily_knowledge import save,read
-from agent.pubmed import TZ
+from agent.writing import journal_focus as jf
+from agent.literature.daily_knowledge import save,read
+from agent.literature.pubmed import TZ
 
 QUOTE='Synthetic source text records a broad clinical theme and a distinct specific research question.'
 

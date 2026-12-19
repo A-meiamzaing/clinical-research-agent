@@ -7,7 +7,8 @@ from unittest.mock import patch
 import tempfile
 import unittest
 
-from agent import lite, evidence_sufficiency as suff
+from agent.core import lite
+from agent.review import evidence_sufficiency as suff
 
 
 def make_sufficiency(project):
@@ -34,7 +35,7 @@ class SufficiencyTests(unittest.TestCase):
         lite.write(self.p / '方案/研究简表.json', {'research_quality_version': 1})
         self.value = make_sufficiency(self.p)
         lite.write(self.p / '方案/同行对照.json', {'SYNTHETIC': 'mock peer evidence'})
-        self.peer_mock = patch.dict('sys.modules', {'agent.peer_reference': SimpleNamespace(check=lambda p: dict(
+        self.peer_mock = patch.dict('sys.modules', {'agent.literature.peer_reference': SimpleNamespace(check=lambda p: dict(
             sources={'方案/同行对照.json': 'SYNTHETIC_HASH'}, card_ids=['peer'], paper_ids=['paper']))})
         self.peer_mock.start()
         self.addCleanup(self.peer_mock.stop)

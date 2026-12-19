@@ -51,12 +51,12 @@ def write_csv(path: Path, fields: list[str], rows: list[dict]) -> None:
 
 
 def project_root(code: str) -> Path:
-    from agent.paths import project_path
+    from agent.core.paths import project_path
     return project_path(ROOT, code)
 
 
 def review_task(code, stage, prepare):
-    from agent.workspace import stage_task
+    from agent.core.workspace import stage_task
     return stage_task(project_root(code), stage, prepare)
 
 
@@ -99,8 +99,8 @@ def run_r(script: Path) -> None:
                 raise ValueError("本次执行准备后输入改变，须重新确认版本。")
     config = read_json(ROOT / "配置/项目配置.json")
     if permit and (permit['study'] / '方案/R执行计划.json').is_file():
-        from agent.r_execution import execute_plan
-        from agent.lite import record_progress
+        from agent.analysis.r_execution import execute_plan
+        from agent.core.lite import record_progress
         execute_plan(permit['study'], config, permit['run_dir'], fresh=permit.get('fresh', False),
                      progress=lambda block, status, directory: record_progress(
                          ROOT, permit['study'], 'run', status, block=block,
@@ -108,7 +108,7 @@ def run_r(script: Path) -> None:
         return
     environment = os.environ.copy()
     environment.update(LC_ALL="English_United States.utf8", LC_CTYPE="English_United States.utf8")
-    from agent.lite import enabled as lite_enabled, record_progress
+    from agent.core.lite import enabled as lite_enabled, record_progress
     live_console = bool(permit and lite_enabled(ROOT))
     if live_console:
         from types import SimpleNamespace
@@ -140,7 +140,7 @@ def run_r(script: Path) -> None:
 def analyze_project(code: str, *, fresh=False) -> dict:
     """正式R模型的前置关卡与不可覆写的首次执行凭据。"""
     require_research_mode("启动正式模型")
-    from agent.lite import enabled, prepare_execution
+    from agent.core.lite import enabled, prepare_execution
     if enabled(ROOT):
         path = project_root(code)
         permit = prepare_execution(ROOT, path)
@@ -154,13 +154,13 @@ def analyze_project(code: str, *, fresh=False) -> dict:
             raise ValueError("运行期间代码改变，结果暂不能用于成稿。")
         return dict(project_id=code, status="结果已运行，等待一次集中结果审阅",
                     run_dir=str(permit["run_dir"]), counts_as_completed_paper=False)
-    from agent.research_design import check_design
-    from agent.methodology_review import check_review
-    from agent.figure_plan import check_plan
-    from agent.result_value import policy_issues
+    from agent.research.research_design import check_design
+    from agent.review.methodology_review import check_review
+    from agent.visualization.figure_plan import check_plan
+    from agent.review.result_value import policy_issues
     path = project_root(code)
     design_check = check_design(path)
-    from agent.topic_gate import check_topic
+    from agent.research.topic_gate import check_topic
     topic_check = check_topic(path)
     method_check = check_review(path, "pre")
     figure_check = check_plan(path, phase="pre")
@@ -170,7 +170,7 @@ def analyze_project(code: str, *, fresh=False) -> dict:
     script = path / "代码/analysis.R"
     if not script.is_file():
         raise ValueError("缺少实际研究R脚本，不能登记正式分析开始。")
-    from agent.r_review_gate import check_code_review
+    from agent.review.r_review_gate import check_code_review
     code_check = check_code_review(ROOT, path, phase="pre")
     policy = path / "方案/结果价值门槛.json"
     receipt = path / "复核/首次分析执行记录.json"
@@ -247,12 +247,12 @@ def init_project(code: str) -> dict:
     path = project_root(code)
     if path.exists():
         return dict(project_id=code, status="既有项目，保留内容，从当前进度继续", directory=str(path))
-    from agent.paths import make_output, register_project
+    from agent.core.paths import make_output, register_project
     path = make_output(ROOT, rows[0]["title"])
     register_project(ROOT, code, path)
     for folder in ["方案", "代码", "结果", "文献", "内部数据", "交付/figures", "交付/code", "复核"]:
         (path / folder).mkdir(parents=True, exist_ok=False)
-    from agent.lite import enabled
+    from agent.core.lite import enabled
     if enabled(ROOT):
         shutil.copy2(ROOT / "模板/轻量版/analysis_分块框架.R", path / "代码/analysis.R")
         for source, target in [('R执行计划_框架.json', 'R执行计划.json'),
@@ -281,7 +281,7 @@ def init_project(code: str) -> dict:
     shutil.copy2(ROOT / "模板/R代码改写映射_研究专用.json", path / "方案/R代码改写映射.json")
     shutil.copy2(ROOT / "模板/R输入文件映射_研究专用.json", path / "方案/R输入文件映射.json")
     shutil.copy2(ROOT / "模板/R输入版本_研究专用.json", path / "方案/R输入版本.json")
-    from agent.research_design import INPUTS
+    from agent.research.research_design import INPUTS
     for name, dest in (("选题论证_研究专用.json", "方案/选题论证.json"),
                        ("结果数字账本_研究专用.json", "结果/结果数字账本.json"),
                        ("图表执行证据_研究专用.json", "复核/图表执行证据.json")):
@@ -307,24 +307,24 @@ def validate_delivery(code: str) -> dict:
     from PIL import Image
     path = project_root(code)
     delivery = path / "交付"
-    from agent.lite import enabled
+    from agent.core.lite import enabled
     if enabled(ROOT):
-        from agent.lite import validate_delivery as lite_validate
+        from agent.core.lite import validate_delivery as lite_validate
         return dict(project_id=code, **lite_validate(ROOT, path))
     required = DOCS + ["code/analysis.R"]
     missing = [name for name in required if not (delivery / name).is_file()]
     if missing:
         raise ValueError("交付不完整：" + "、".join(missing))
-    from agent.result_invariants import issues as result_issues
+    from agent.analysis.result_invariants import issues as result_issues
     invalid_results = result_issues(path)
     if invalid_results:
         raise ValueError("聚合结果数值异常：" + "；".join(invalid_results))
-    from agent.research_design import check_design
+    from agent.research.research_design import check_design
     design_check = check_design(path)
-    from agent.reference_audit import check_references
-    from agent.figure_plan import check_plan
-    from agent.table_styles import audit_three_line
-    from agent.result_value import check_result_value
+    from agent.review.reference_audit import check_references
+    from agent.visualization.figure_plan import check_plan
+    from agent.writing.table_styles import audit_three_line
+    from agent.review.result_value import check_result_value
     reference_check = check_references(ROOT, path)
     figure_check = check_plan(path)
     value_check = check_result_value(path)
@@ -336,7 +336,7 @@ def validate_delivery(code: str) -> dict:
         text = docx_text(delivery / name)
         if not text.strip() or re.search(r"待填写|待核实|TBD|PLACEHOLDER|\[INSERT", text, re.I):
             raise ValueError(f"{name} 有占位内容或为空。")
-    from agent.r_review_gate import check_code_review
+    from agent.review.r_review_gate import check_code_review
     code_check = check_code_review(ROOT, path, phase="post")
     if not (path / "代码/analysis.R").is_file() or (delivery / "code/analysis.R").read_bytes() != (path / "代码/analysis.R").read_bytes():
         raise ValueError("交付R脚本与实际分析及独立审阅的版本不一致。")
@@ -378,12 +378,12 @@ def validate_delivery(code: str) -> dict:
                or not r["evidence"].strip() or not r["reviewed_by"].strip()]
     if pending:
         raise ValueError("质量验收尚未通过：" + "、".join(pending))
-    from agent.review_gate import check_independent_reviews
-    from agent.methodology_review import check_review
+    from agent.review.review_gate import check_independent_reviews
+    from agent.review.methodology_review import check_review
     check_review(path, "post")
     independent_reviews = check_independent_reviews(path)
-    from agent.production import check_writing
-    from agent.figure_evidence import check_figure_evidence
+    from agent.delivery.production import check_writing
+    from agent.visualization.figure_evidence import check_figure_evidence
     check_writing(path)
     check_figure_evidence(path)
     return dict(project_id=code, file_check_pass=True,
@@ -402,7 +402,7 @@ def package_delivery(code: str) -> dict:
     public_root = Path(config.get("public_output_root", ROOT / "成果"))
     folder_name = path.name if re.match(r"^\d{8}_\d{6}_", path.name) else datetime.now(TZ).strftime("%Y%m%d_%H%M%S_") + code
     public = public_root / "优质选题" / folder_name
-    from agent.revisions import active, capture
+    from agent.delivery.revisions import active, capture
     revision = active(path)
     if revision:
         public = public.with_name(public.name + '_' + revision['revision_id'])
@@ -493,7 +493,7 @@ def main() -> int:
     if args.command == "status":
         result = status()
     elif args.command == "system-contracts":
-        from agent.workflow import validate_contracts
+        from agent.core.workflow import validate_contracts
         result = validate_contracts(ROOT)
     else:
         with TaskLock():
@@ -501,7 +501,7 @@ def main() -> int:
                 public = Path(read_json(ROOT / "配置/项目配置.json").get("public_output_root", ROOT / "成果")).resolve()
                 if Path(args.output).resolve().is_relative_to(public):
                     raise ValueError("阶段任务不能写入成果目录；仅最终验收后的白名单包可发布。")
-            from agent.lite import enabled as lite_enabled
+            from agent.core.lite import enabled as lite_enabled
             old_reviews = {"topic-review", "topic-check", "r-code-review", "r-code-check", "design-review",
                            "methods-pre", "methods-results", "methods-post", "figure-plan", "result-review",
                            "result-evidence", "quality-review", "language-review", "references", "figure-evidence"}
@@ -512,7 +512,7 @@ def main() -> int:
             elif args.command in {'revision-start', 'revision-check', 'revision-restore'}:
                 if not args.project:
                     raise ValueError('稿件版本操作须明确项目编号。')
-                from agent.revisions import start, check, restore
+                from agent.delivery.revisions import start, check, restore
                 if args.command == 'revision-check':
                     result = check(project_root(args.project))
                 elif args.command == 'revision-start':
@@ -522,63 +522,63 @@ def main() -> int:
                         raise ValueError('恢复须--output指定全新内部目录。')
                     result = restore(project_root(args.project), args.version, args.output)
             elif args.command == "template-frameworks":
-                from agent.template_contracts import build_frameworks
+                from agent.writing.template_contracts import build_frameworks
                 result = build_frameworks(ROOT)
             elif args.command in {'build-manuscript','manuscript-freeze','build-companions'}:
                 if not args.project or not args.packet:raise ValueError('分阶段交付须项目与--packet。')
-                from agent import delivery_flow
+                from agent.delivery import delivery_flow
                 project=project_root(args.project)
                 if args.command=='build-manuscript':result=delivery_flow.build_manuscript(project,args.packet)
                 elif args.command=='manuscript-freeze':result=delivery_flow.freeze(project,args.packet)
                 else:result=delivery_flow.build_companions(ROOT,project,args.packet)
             elif args.command=='visual-review-merge':
                 if not args.bundle or not args.packet:raise ValueError('视觉回包合并须--bundle批次目录和--packet回包JSON数组。')
-                from agent.visual_review import merge_review_results
+                from agent.review.visual_review import merge_review_results
                 result=merge_review_results(args.bundle,read_json(Path(args.packet)),output=args.output)
             elif args.command=='visual-review-batch':
                 if not args.project or not args.output:raise ValueError('视觉并行任务须项目与全新--output目录。')
-                from agent.visual_review import prepare_review_batch
+                from agent.review.visual_review import prepare_review_batch
                 result=prepare_review_batch(project_root(args.project),args.output)
             elif args.command in {'assembly-check','build-delivery'}:
                 if not args.project:
                     raise ValueError('装配操作须明确项目编号。')
-                from agent.delivery_assembly import check,build_all
+                from agent.delivery.delivery_assembly import check,build_all
                 if args.command=='build-delivery' and not args.packet:
                     raise ValueError('构建须--packet指定显式块清单。')
                 project=project_root(args.project)
                 if args.command=='build-delivery':
-                    from agent.delivery_flow import enabled as staged,build_companions
+                    from agent.delivery.delivery_flow import enabled as staged,build_companions
                     result=build_companions(ROOT,project,args.packet) if staged(project) else build_all(project,args.packet)
                 else:result=check(project,raise_errors=False)
             elif args.command=='publication-check':
                 if not args.project or not args.packet: raise ValueError('发布核验须项目及--packet交付包。')
-                from agent.publication import verify
+                from agent.delivery.publication import verify
                 result=verify(ROOT,args.project,args.packet)
             elif args.command == 'topic-context':
                 if not args.packet or not args.output:
                     raise ValueError('topic-context须--packet指定材料清单，--output指定全新内部目录。')
-                from agent.topic_context import prepare
+                from agent.research.topic_context import prepare
                 result = prepare(ROOT, args.packet, args.output)
             elif args.command == 'topic-context-check':
                 if not args.project:
                     raise ValueError('选题过程检查须指定项目。')
-                from agent.topic_context import check
+                from agent.research.topic_context import check
                 result = check(project_root(args.project), ROOT)
             elif args.command in {'science-plan-check', 'interpretation-check'}:
                 if not args.project:
                     raise ValueError('科学论证检查须明确项目编号。')
-                from agent.scientific_reasoning import check
+                from agent.research.scientific_reasoning import check
                 result = check(project_root(args.project), results=args.command == 'interpretation-check')
             elif args.command == 'topic-context-bind':
                 if not args.project or not args.packet:
                     raise ValueError('绑定须指定项目和--packet实现任务。')
-                from agent.topic_context import bind
+                from agent.research.topic_context import bind
                 result = bind(project_root(args.project), ROOT, args.packet)
             elif args.command in {'review-response', 'review-response-check'}:
                 if not args.project:
                     raise ValueError('意见回应须指定项目。')
-                from agent.review_discussion import prepare, response_check
-                from agent.lite import manifest
+                from agent.review.review_discussion import prepare, response_check
+                from agent.core.lite import manifest
                 # 此处使用独立参数，保留旧--phase的分析前后语义。
                 if args.command == 'review-response':
                     result = prepare(project_root(args.project), args.review_phase)
@@ -589,45 +589,45 @@ def main() -> int:
             elif args.command in {"review-results", "review-delivery"}:
                 if not args.project:
                     raise ValueError("集中审阅需要明确项目编号。")
-                from agent.lite import prepare_review
+                from agent.core.lite import prepare_review
                 result = prepare_review(ROOT, project_root(args.project), args.command.split("-")[1])
             elif args.command == "execute-task":
                 if not args.packet:
                     raise ValueError("execute-task须--packet指定冻结任务包。")
-                from agent.claude_code_executor import execute
+                from agent.integrations.claude_code_executor import execute
                 result = execute(ROOT, args.packet)
             elif args.command == "review-run":
                 if not args.project:
                     raise ValueError("review-run须指定项目编号。")
-                from agent.claude_code_executor import run_review
+                from agent.integrations.claude_code_executor import run_review
                 result = run_review(ROOT, project_root(args.project), args.review_phase)
             elif args.command in {"topic-review", "topic-check", "result-ledger", "writing-ready", "figure-evidence"}:
                 if not args.project:
                     raise ValueError("该关卡需要明确已有项目编号。")
                 path = project_root(args.project)
                 if args.command.startswith("topic-"):
-                    from agent.topic_gate import check_topic, prepare_topic
+                    from agent.research.topic_gate import check_topic, prepare_topic
                     result = (check_topic(path) if args.command == "topic-check" else
                               review_task(args.project, "topic", lambda output: prepare_topic(path, output)))
                 elif args.command == "result-ledger":
                     if lite_enabled(ROOT):
-                        from agent.lite import result_checks
+                        from agent.core.lite import result_checks
                         result = result_checks(path)
                     else:
-                        from agent.result_ledger import check_result_ledger
+                        from agent.analysis.result_ledger import check_result_ledger
                         result = check_result_ledger(path)
                 elif args.command == "figure-evidence":
-                    from agent.figure_evidence import check_figure_evidence
+                    from agent.visualization.figure_evidence import check_figure_evidence
                     result = check_figure_evidence(path)
                 else:
-                    from agent.production import check_writing
+                    from agent.delivery.production import check_writing
                     result = check_writing(path)
                     write_json(path / "复核/写作准入.json", result)
             elif args.command in {"harness-export", "harness-check", "harness-score"}:
-                from agent.harness import export_bundle, check_response, score_bundle
-                from agent.paths import make_output
+                from agent.integrations.harness import export_bundle, check_response, score_bundle
+                from agent.core.paths import make_output
                 if args.command == "harness-export":
-                    from agent.workflow import validate_contracts
+                    from agent.core.workflow import validate_contracts
                     validate_contracts(ROOT)
                     output = Path(args.output) if args.output else make_output(ROOT, "多Agent体系_DeepSeek验证包")
                     result = export_bundle(ROOT, output)
@@ -644,58 +644,58 @@ def main() -> int:
             elif args.command in {"r-code-review", "r-code-check"}:
                 if not args.project:
                     raise ValueError("代码审阅必须明确已有项目编号，不自动运行R。")
-                from agent.r_review_gate import prepare_code_review, check_code_review
+                from agent.review.r_review_gate import prepare_code_review, check_code_review
                 if args.command == "r-code-check":
                     result = check_code_review(ROOT, project_root(args.project), phase=args.phase)
                 else:
-                    from agent.paths import make_output
+                    from agent.core.paths import make_output
                     result = review_task(args.project, "code-" + args.phase,
                         lambda output: prepare_code_review(ROOT, project_root(args.project), output, phase=args.phase))
             elif args.command == "design-review":
                 if not args.project:
                     raise ValueError("研究设计前审需要明确已有项目编号；不自动选择或新建题目。")
-                from agent.paths import make_output
-                from agent.research_design import prepare
+                from agent.core.paths import make_output
+                from agent.research.research_design import prepare
                 result = review_task(args.project, "design", lambda output: prepare(ROOT, project_root(args.project), output))
             elif args.command == "check-data":
                 result = check_data()
             elif args.command == 'execution-check':
-                from agent.r_execution import load_plan
-                from agent.r_preflight import validate_project
+                from agent.analysis.r_execution import load_plan
+                from agent.analysis.r_preflight import validate_project
                 if not args.project:
                     raise ValueError('执行计划检查须明确项目编号。')
                 project = project_root(args.project)
                 plan, codes = load_plan(project, read_json(ROOT / '配置/项目配置.json'))
                 result = validate_project(project, plan, codes)
-                from agent.definition_source import validate_project_definition
+                from agent.research.definition_source import validate_project_definition
                 result['definition'] = validate_project_definition(project, codes)
                 result.update(blocks=[b['id'] for b in plan['blocks']], models_run=False)
             elif args.command in {'peer-check', 'sufficiency-check', 'writing-plan-check'}:
                 if not args.project:
                     raise ValueError('机器质量检查须明确项目编号，不自动选题或运行模型。')
                 if args.command == 'peer-check':
-                    from agent.peer_reference import check
+                    from agent.literature.peer_reference import check
                 elif args.command == 'sufficiency-check':
-                    from agent.evidence_sufficiency import check
+                    from agent.review.evidence_sufficiency import check
                 else:
-                    from agent.evidence_layout import check
+                    from agent.writing.evidence_layout import check
                 result = check(project_root(args.project))
                 result['models_run'] = False
             elif args.command in {"references", "figure-plan", "result-review", "result-evidence"}:
                 if not args.project:
                     raise ValueError("该审查必须明确研究编号。")
-                from agent.paths import make_output
+                from agent.core.paths import make_output
                 path = project_root(args.project)
                 label = {"references": "引用审查", "figure-plan": "图表规划", "result-review": "结果价值审查", "result-evidence": "结果证据价值审查"}[args.command]
                 if args.command == "references":
-                    from agent.reference_audit import audit
+                    from agent.review.reference_audit import audit
                     result = review_task(args.project, "references", lambda output: audit(ROOT, path, output))
                 elif args.command == "figure-plan":
-                    from agent.figure_plan import prepare
+                    from agent.visualization.figure_plan import prepare
                     result = review_task(args.project, "figures-" + args.phase,
                                         lambda output: prepare(ROOT, path, output, phase=args.phase))
                 else:
-                    from agent.result_value import prepare
+                    from agent.review.result_value import prepare
                     phase = "evidence" if args.command == "result-evidence" else "delivery"
                     result = review_task(args.project, "result-" + phase,
                                         lambda output: prepare(ROOT, path, output, phase=phase))
@@ -703,11 +703,11 @@ def main() -> int:
             elif args.command in {"methods-pre", "methods-results", "methods-post"}:
                 if not args.project:
                     raise ValueError("方法学审查必须明确研究编号。")
-                from agent.paths import make_output
-                from agent.methodology_review import prepare
+                from agent.core.paths import make_output
+                from agent.review.methodology_review import prepare
                 phase = {"methods-pre": "pre", "methods-results": "results", "methods-post": "post"}[args.command]
                 if phase in {"results", "post"}:
-                    from agent.r_review_gate import check_code_review
+                    from agent.review.r_review_gate import check_code_review
                     check_code_review(ROOT, project_root(args.project), phase="post")
                 label = {"pre": "分析前", "results": "结果阶段", "post": "最终稿对齐"}[phase]
                 result = review_task(args.project, "methods-" + phase,
@@ -718,7 +718,7 @@ def main() -> int:
                     raise ValueError("正式分析必须明确研究编号。")
                 result = analyze_project(args.project, fresh=args.fresh)
             elif args.command in {'journal-collect','journal-profile','journal-recommend','journal-fit-check'}:
-                from agent import journal_focus
+                from agent.writing import journal_focus
                 if args.command=='journal-fit-check':
                     if not args.project:raise ValueError('须指定项目。')
                     result=journal_focus.check(ROOT,project_root(args.project))
@@ -734,18 +734,18 @@ def main() -> int:
             elif args.command in {'writing-matrix', 'writing-matrix-build'}:
                 if not args.project:
                     raise ValueError('证据矩阵须指定已有项目编号。')
-                from agent import writing_matrix
+                from agent.writing import writing_matrix
                 action = writing_matrix.prepare if args.command == 'writing-matrix' else writing_matrix.build
                 result = action(project_root(args.project))
             elif args.command=='writing-template':
                 if not args.packet or not args.output:
                     raise ValueError('writing-template须--packet研究类型及事实、--output全新内部目录。')
-                from agent.writing_templates import prepare
+                from agent.writing.writing_templates import prepare
                 result=prepare(ROOT,args.packet,args.output)
             elif args.command in {'knowledge-search','literature-plan','literature-collect','literature-build'}:
                 if not args.packet:
                     raise ValueError('文献路径须--packet指定明确材料。')
-                from agent import topic_literature
+                from agent.literature import topic_literature
                 if args.command=='knowledge-search':
                     spec=read_json(Path(args.packet))
                     result=topic_literature.search(ROOT,spec.get('keywords'),spec.get('limit',20))
@@ -757,16 +757,16 @@ def main() -> int:
                     operation=topic_literature.prepare if args.command=='literature-plan' else topic_literature.build
                     result=operation(ROOT,args.packet,args.output)
             elif args.command == 'daily-literature':
-                from agent.daily_knowledge import collect
+                from agent.literature.daily_knowledge import collect
                 result = collect(ROOT)
             elif args.command == 'knowledge-publish':
                 if not args.packet:
                     raise ValueError('knowledge-publish须--packet指定实际审读研究卡。')
-                from agent.daily_knowledge import publish
+                from agent.literature.daily_knowledge import publish
                 result = publish(ROOT, args.packet)
             elif args.command == "radar":
-                from agent.paths import make_output
-                from agent.literature_radar import run
+                from agent.core.paths import make_output
+                from agent.literature.literature_radar import run
                 previous_file = ROOT / "状态/文献雷达最新状态.json"
                 previous = read_json(previous_file) if previous_file.exists() else {}
                 if (previous.get("day") == datetime.now(TZ).date().isoformat() and
@@ -780,21 +780,21 @@ def main() -> int:
                 write_json(ROOT / "状态/文献Agent当前状态.json", {"updated_at": datetime.now(TZ).isoformat(), "output_dir": str(output), "result": result})
             elif args.command == "opportunities":
                 require_research_mode("开展具体选题挖掘")
-                from agent.paths import make_output
-                from agent.opportunity_miner import run
+                from agent.core.paths import make_output
+                from agent.research.opportunity_miner import run
                 output = make_output(ROOT, "数据价值与选题挖掘")
                 result = run(ROOT, output)
                 write_json(ROOT / "状态/选题Agent当前状态.json", {"updated_at": datetime.now(TZ).isoformat(), "output_dir": str(output), "result": result})
             elif args.command in {"quality-review", "language-review"}:
                 if not args.project:
                     raise ValueError("审查必须明确研究编号。")
-                from agent.paths import make_output
+                from agent.core.paths import make_output
                 path = project_root(args.project)
                 if args.command == "quality-review":
-                    from agent.quality_review import prepare_review
+                    from agent.review.quality_review import prepare_review
                     result = review_task(args.project, "quality", lambda output: prepare_review(ROOT, path, output))
                 else:
-                    from agent.language_audit import audit
+                    from agent.review.language_audit import audit
                     if not any((path / "交付").glob("manuscript.*")):
                         result = dict(status="WAITING_FOR_MANUSCRIPT", verdict="PENDING",
                                       reason="没有真实完整英文稿，不能审查空模板或给出通过。",
@@ -803,16 +803,16 @@ def main() -> int:
                         result = review_task(args.project, "language", lambda output: audit(ROOT, path, output))
                     write_json(ROOT / "状态/语言Agent当前状态.json", result)
             elif args.command == "pubmed":
-                from agent.pubmed import search
+                from agent.literature.pubmed import search
                 result = search(ROOT)
             elif args.command == "retain-template":
-                from agent.documents import retain_template
+                from agent.delivery.documents import retain_template
                 result = retain_template(ROOT)
             elif args.command == "templates":
-                from agent.documents import make_skeletons
+                from agent.delivery.documents import make_skeletons
                 result = dict(skeletons=make_skeletons(ROOT), counts_as_completed_paper=False)
             elif args.command == "render-templates":
-                from agent.render import render_docx
+                from agent.visualization.render import render_docx
                 files = sorted((ROOT / "模板/交付骨架_Python").glob("*.docx"))
                 if len(files) != len(DOCS):
                     raise ValueError("五份 Python 文档骨架尚未齐全。")

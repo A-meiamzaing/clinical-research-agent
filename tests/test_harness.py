@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from agent.harness import export_bundle, check_response, score_bundle, read_json, digest, create_task, ROLES
+from agent.integrations.harness import export_bundle, check_response, score_bundle, read_json, digest, create_task, ROLES
 
 
 class HarnessTests(unittest.TestCase):
@@ -63,7 +63,7 @@ class HarnessTests(unittest.TestCase):
             self.assertNotIn('expected_decisions', task)
 
     def test_writing_tasks_embed_verified_skill_text_and_reject_tampering(self):
-        from agent.harness import _writing_skill_instructions
+        from agent.integrations.harness import _writing_skill_instructions
         text = _writing_skill_instructions(self.bundle, 'manuscript_writing')
         for skill in read_json(self.bundle / 'config/语言审查规则.json')['skill_sources']:
             self.assertIn((self.bundle / skill['path']).read_text(encoding='utf-8-sig'), text)
@@ -75,7 +75,7 @@ class HarnessTests(unittest.TestCase):
             _writing_skill_instructions(self.bundle, 'language_review')
 
     def test_analysis_tasks_do_not_load_writing_skill_but_delivery_does(self):
-        from agent.harness import _writing_skill_instructions
+        from agent.integrations.harness import _writing_skill_instructions
         self.assertEqual(_writing_skill_instructions(self.bundle,'executor','analysis'),'')
         self.assertEqual(_writing_skill_instructions(self.bundle,'independent_review','results'),'')
         path=Path(self.temp.name)/'delivery.json'

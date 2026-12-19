@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from hashlib import sha256
 import json
 
-from agent.result_ledger import check_result_ledger
+from agent.analysis.result_ledger import check_result_ledger
 
 
 def run(root):

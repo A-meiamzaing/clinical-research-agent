@@ -4,7 +4,7 @@ import re
 import tempfile
 import unittest
 
-from agent import definition_source as ds
+from agent.research import definition_source as ds
 
 
 class DefinitionSourceTests(unittest.TestCase):

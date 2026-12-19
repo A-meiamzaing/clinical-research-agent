@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
-from agent import daily_knowledge as kb
-from agent.pubmed import TZ
+from agent.literature import daily_knowledge as kb
+from agent.literature.pubmed import TZ
 
 ABSTRACT = 'A prospective cohort measured repeated exposure before incident disease and found different longitudinal associations.'
 XML = f'<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>1</PMID><Article><ArticleTitle>Repeated exposure</ArticleTitle><Journal><Title>Test</Title><JournalIssue><PubDate><Year>2026</Year><Month>11</Month><Day>01</Day></PubDate></JournalIssue></Journal><Abstract><AbstractText>{ABSTRACT}</AbstractText></Abstract></Article></MedlineCitation><PubmedData><ArticleIdList><ArticleId IdType="doi">10.1234/test</ArticleId></ArticleIdList></PubmedData></PubmedArticle></PubmedArticleSet>'.encode()

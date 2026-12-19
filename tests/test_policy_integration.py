@@ -18,11 +18,11 @@ spec.loader.exec_module(control)
 class PolicyIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.addCleanup(patch.stopall)
-        patch("agent.lite.enabled", return_value=False).start()
+        patch("agent.core.lite.enabled", return_value=False).start()
         patch.object(control, "require_research_mode").start()
-        patch("agent.research_design.check_design", return_value={"verdict": "PASS"}).start()
-        patch("agent.r_review_gate.check_code_review", return_value={"verdict": "PASS"}).start()
-        patch("agent.topic_gate.check_topic", return_value={"verdict": "PASS"}).start()
+        patch("agent.research.research_design.check_design", return_value={"verdict": "PASS"}).start()
+        patch("agent.review.r_review_gate.check_code_review", return_value={"verdict": "PASS"}).start()
+        patch("agent.research.topic_gate.check_topic", return_value={"verdict": "PASS"}).start()
 
     def project(self, directory):
         project = Path(directory)
@@ -36,8 +36,8 @@ class PolicyIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = self.project(directory)
             with patch.object(control, "project_root", return_value=project), \
-                 patch("agent.methodology_review.check_review", return_value={"verdict": "PASS"}), \
-                 patch("agent.figure_plan.check_plan", side_effect=ValueError("图表内容未审")) as figure, \
+                 patch("agent.review.methodology_review.check_review", return_value={"verdict": "PASS"}), \
+                 patch("agent.visualization.figure_plan.check_plan", side_effect=ValueError("图表内容未审")) as figure, \
                  patch.object(control, "run_r") as run:
                 with self.assertRaisesRegex(ValueError, "图表内容未审"):
                     control.analyze_project("UKB006")
@@ -49,7 +49,7 @@ class PolicyIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = self.project(directory)
             with patch.object(control, "project_root", return_value=project), \
-                 patch("agent.research_design.check_design", side_effect=ValueError("缺少独立研究设计审查")), \
+                 patch("agent.research.research_design.check_design", side_effect=ValueError("缺少独立研究设计审查")), \
                  patch.object(control, "run_r") as run:
                 with self.assertRaisesRegex(ValueError, "独立研究设计"):
                     control.analyze_project("UKB006")
@@ -59,9 +59,9 @@ class PolicyIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = self.project(directory)
             with patch.object(control, "project_root", return_value=project), \
-                 patch("agent.methodology_review.check_review", return_value={"verdict": "PASS"}), \
-                 patch("agent.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
-                 patch("agent.result_value.policy_issues", return_value=["标准未冻结"]), \
+                 patch("agent.review.methodology_review.check_review", return_value={"verdict": "PASS"}), \
+                 patch("agent.visualization.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
+                 patch("agent.review.result_value.policy_issues", return_value=["标准未冻结"]), \
                  patch.object(control, "run_r") as run:
                 with self.assertRaisesRegex(ValueError, "标准未冻结"):
                     control.analyze_project("UKB006")
@@ -71,9 +71,9 @@ class PolicyIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = self.project(directory)
             with patch.object(control, "project_root", return_value=project), \
-                 patch("agent.methodology_review.check_review", return_value={"verdict": "PASS"}), \
-                 patch("agent.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
-                 patch("agent.result_value.policy_issues", return_value=[]), \
+                 patch("agent.review.methodology_review.check_review", return_value={"verdict": "PASS"}), \
+                 patch("agent.visualization.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
+                 patch("agent.review.result_value.policy_issues", return_value=[]), \
                  patch.object(control, "run_r", side_effect=RuntimeError("R failed")):
                 with self.assertRaisesRegex(RuntimeError, "R failed"):
                     control.analyze_project("UKB006")
@@ -88,10 +88,10 @@ class PolicyIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             project = self.project(directory)
             with patch.object(control, "project_root", return_value=project), \
-                 patch("agent.methodology_review.check_review", return_value={"verdict": "PASS"}), \
-                 patch("agent.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
-                 patch("agent.result_value.policy_issues", return_value=[]), \
-                 patch("agent.r_review_gate.check_code_review", side_effect=ValueError("同问题模块超过10%")), \
+                 patch("agent.review.methodology_review.check_review", return_value={"verdict": "PASS"}), \
+                 patch("agent.visualization.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
+                 patch("agent.review.result_value.policy_issues", return_value=[]), \
+                 patch("agent.review.r_review_gate.check_code_review", side_effect=ValueError("同问题模块超过10%")), \
                  patch.object(control, "run_r") as run:
                 with self.assertRaisesRegex(ValueError, "10%"):
                     control.analyze_project("UKB006")
@@ -99,8 +99,8 @@ class PolicyIntegrationTests(unittest.TestCase):
                 self.assertFalse((project / "复核/首次分析执行记录.json").exists())
 
     def test_delivery_new_gates_are_enforced_before_old_passes(self):
-        gates = ("agent.reference_audit.check_references", "agent.figure_plan.check_plan",
-                 "agent.result_value.check_result_value")
+        gates = ("agent.review.reference_audit.check_references", "agent.visualization.figure_plan.check_plan",
+                 "agent.review.result_value.check_result_value")
         for index, gate in enumerate(gates):
             with self.subTest(gate=gate), tempfile.TemporaryDirectory() as directory:
                 project = self.project(directory)
@@ -123,10 +123,10 @@ class PolicyIntegrationTests(unittest.TestCase):
             for name in control.DOCS + ["code/analysis.R", "code/输入条件.md"]:
                 (project / "交付" / name).write_bytes(b"existing delivery")
             with patch.object(control, "project_root", return_value=project), \
-                 patch("agent.reference_audit.check_references", return_value={"verdict": "PASS"}), \
-                 patch("agent.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
-                 patch("agent.result_value.check_result_value", return_value={"verdict": "PASS"}), \
-                 patch("agent.table_styles.audit_three_line", return_value=[{"issue": "内部网格"}]):
+                 patch("agent.review.reference_audit.check_references", return_value={"verdict": "PASS"}), \
+                 patch("agent.visualization.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
+                 patch("agent.review.result_value.check_result_value", return_value={"verdict": "PASS"}), \
+                 patch("agent.writing.table_styles.audit_three_line", return_value=[{"issue": "内部网格"}]):
                 with self.assertRaisesRegex(ValueError, "三线表检查未通过"):
                     control.validate_delivery("UKB006")
 
@@ -136,12 +136,12 @@ class PolicyIntegrationTests(unittest.TestCase):
             for name in control.DOCS + ["code/analysis.R", "code/输入条件.md"]:
                 (project / "交付" / name).write_bytes(b"synthetic delivery")
             with patch.object(control, "project_root", return_value=project), \
-                 patch("agent.reference_audit.check_references", return_value={"verdict": "PASS"}), \
-                 patch("agent.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
-                 patch("agent.result_value.check_result_value", return_value={"verdict": "PASS"}), \
-                 patch("agent.table_styles.audit_three_line", return_value=[]), \
+                 patch("agent.review.reference_audit.check_references", return_value={"verdict": "PASS"}), \
+                 patch("agent.visualization.figure_plan.check_plan", return_value={"verdict": "PASS"}), \
+                 patch("agent.review.result_value.check_result_value", return_value={"verdict": "PASS"}), \
+                 patch("agent.writing.table_styles.audit_three_line", return_value=[]), \
                  patch.object(control, "docx_text", return_value="Synthetic completed content"), \
-                 patch("agent.r_review_gate.check_code_review", side_effect=ValueError("缺少实际复现证据")) as code_review:
+                 patch("agent.review.r_review_gate.check_code_review", side_effect=ValueError("缺少实际复现证据")) as code_review:
                 with self.assertRaisesRegex(ValueError, "实际复现"):
                     control.validate_delivery("UKB006")
                 code_review.assert_called_once_with(control.ROOT, project, phase="post")

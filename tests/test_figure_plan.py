@@ -6,7 +6,7 @@ import unittest
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent.figure_plan import prepare, check_plan, manifest, issues
+from agent.visualization.figure_plan import prepare, check_plan, manifest, issues
 
 
 class FigurePlanTests(unittest.TestCase):

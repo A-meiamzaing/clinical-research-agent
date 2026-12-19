@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from agent import lite, revisions as rev, review_discussion as rd
+from agent.core import lite
+from agent.delivery import revisions as rev
+from agent.review import review_discussion as rd
 from tests import test_lite as fixture
 
 
@@ -97,12 +99,12 @@ class ReviewRevisionIntegrationTests(unittest.TestCase):
     def test_execution_evidence_does_not_claim_second_full_replay(self):
         brief=lite.read(self.p/'方案/研究简表.json');brief['reproduction_policy_version']=2
         lite.write(self.p/'方案/研究简表.json',brief);lite.write(self.p/'方案/R执行计划.json',{})
-        with patch('agent.r_execution.check_result',return_value=dict(status='PASS')) as actual:
+        with patch('agent.analysis.r_execution.check_result',return_value=dict(status='PASS')) as actual:
             result=lite.check_replay(self.p,self.root)
         actual.assert_called_once();self.assertFalse(result['independent_full_replay'])
 
     def test_execution_evidence_failure_still_blocks(self):
         brief=lite.read(self.p/'方案/研究简表.json');brief['reproduction_policy_version']=2
         lite.write(self.p/'方案/研究简表.json',brief);lite.write(self.p/'方案/R执行计划.json',{})
-        with patch('agent.r_execution.check_result',side_effect=ValueError('changed input')):
+        with patch('agent.analysis.r_execution.check_result',side_effect=ValueError('changed input')):
             with self.assertRaisesRegex(ValueError,'changed input'):lite.check_replay(self.p,self.root)

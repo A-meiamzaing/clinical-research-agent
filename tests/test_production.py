@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 from contextlib import ExitStack
 
-from agent.workspace import stage_task
-from agent.production import authorize_model_task, check_writing
+from agent.core.workspace import stage_task
+from agent.delivery.production import authorize_model_task, check_writing
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('production_control', ROOT / 'agent.py')
@@ -18,7 +18,7 @@ spec.loader.exec_module(control)
 
 class ProductionTests(unittest.TestCase):
     def setUp(self):
-        self.legacy = patch('agent.lite.enabled', return_value=False)
+        self.legacy = patch('agent.core.lite.enabled', return_value=False)
         self.legacy.start()
         self.addCleanup(self.legacy.stop)
 
@@ -37,11 +37,11 @@ class ProductionTests(unittest.TestCase):
             (p / '结果/主要结果汇总.csv').write_text('metric,value\nn,10\n', encoding='utf-8')
             stack.enter_context(patch.object(control, 'require_research_mode'))
             stack.enter_context(patch.object(control, 'project_root', return_value=p))
-            for name in ['agent.topic_gate.check_topic', 'agent.research_design.check_design',
-                         'agent.methodology_review.check_review', 'agent.figure_plan.check_plan',
-                         'agent.r_review_gate.check_code_review']:
+            for name in ['agent.research.topic_gate.check_topic', 'agent.research.research_design.check_design',
+                         'agent.review.methodology_review.check_review', 'agent.visualization.figure_plan.check_plan',
+                         'agent.review.r_review_gate.check_code_review']:
                 stack.enter_context(patch(name, return_value={'verdict': 'PASS'}))
-            stack.enter_context(patch('agent.result_value.policy_issues', return_value=[]))
+            stack.enter_context(patch('agent.review.result_value.policy_issues', return_value=[]))
             run = stack.enter_context(patch.object(control, 'run_r'))
             with self.assertRaisesRegex(ValueError, '不能补写'):
                 control.analyze_project('UKB999')
@@ -50,9 +50,9 @@ class ProductionTests(unittest.TestCase):
 
     def test_writing_requires_real_ledger_before_method_verdict(self):
         with tempfile.TemporaryDirectory() as directory, \
-             patch('agent.topic_gate.check_topic', return_value={}), \
-             patch('agent.research_design.check_design', return_value={}), \
-             patch('agent.methodology_review.check_review') as review:
+             patch('agent.research.topic_gate.check_topic', return_value={}), \
+             patch('agent.research.research_design.check_design', return_value={}), \
+             patch('agent.review.methodology_review.check_review') as review:
             with self.assertRaises((ValueError, OSError)):
                 check_writing(Path(directory))
             review.assert_not_called()
@@ -84,8 +84,8 @@ class ProductionTests(unittest.TestCase):
                 production_input_sha256=manifest,
                 input_files={'summary': {'path': '结果/summary.csv', 'data_level': 'AGGREGATE'}},
                 inputs={'summary': 'AGGREGATE: ' + source.read_text(encoding='utf-8')})
-            with patch('agent.paths.project_path', return_value=p), \
-                 patch('agent.production.check_writing', return_value={'input_sha256': manifest}):
+            with patch('agent.core.paths.project_path', return_value=p), \
+                 patch('agent.delivery.production.check_writing', return_value={'input_sha256': manifest}):
                 authorize_model_task(root, task)
                 task['inputs']['summary'] = 'AGGREGATE: metric,value\nn,999999'
                 with self.assertRaisesRegex(ValueError, '源文件不同'):
@@ -109,8 +109,8 @@ class ProductionTests(unittest.TestCase):
                 production_input_sha256=manifest,
                 input_files={'x': {'path': '方案/R输入文件映射.json', 'data_level': 'PUBLIC'}},
                 inputs={'x': 'PUBLIC: {}'})
-            with patch('agent.paths.project_path', return_value=p), \
-                 patch('agent.production.check_writing', return_value={'input_sha256': manifest}):
+            with patch('agent.core.paths.project_path', return_value=p), \
+                 patch('agent.delivery.production.check_writing', return_value={'input_sha256': manifest}):
                 with self.assertRaisesRegex(ValueError, '私有输入映射'):
                     authorize_model_task(root, task)
 

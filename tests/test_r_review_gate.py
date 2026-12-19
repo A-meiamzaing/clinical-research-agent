@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.r_review_gate import (DIMENSIONS, POST_DIMENSIONS, check_code_review,
+from agent.review.r_review_gate import (DIMENSIONS, POST_DIMENSIONS, check_code_review,
                                  prepare_code_review, source_manifest, _static)
 
 
@@ -251,7 +251,7 @@ class CodeReviewGateTests(unittest.TestCase):
 
     def test_hashing_uses_stream_not_read_bytes(self):
         from unittest.mock import patch
-        from agent.r_review_gate import _hash
+        from agent.review.r_review_gate import _hash
         expected = sha(self.input)
         with patch.object(Path, 'read_bytes', side_effect=AssertionError('must stream')):
             self.assertEqual(_hash(self.input), expected)

@@ -6,7 +6,7 @@ import json
 import tempfile
 import unittest
 
-from agent import peer_reference as peer
+from agent.literature import peer_reference as peer
 
 
 def dump(path, value):

@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from docx import Document
-from agent.template_contracts import CONTRACTS, read_table, add_named_table
-from agent.table_styles import audit_three_line
+from agent.writing.template_contracts import CONTRACTS, read_table, add_named_table
+from agent.writing.table_styles import audit_three_line
 
 
 class TemplateContractsTests(unittest.TestCase):
@@ -50,7 +50,7 @@ class TemplateContractsTests(unittest.TestCase):
             self.assertEqual(rows[0]['Men'], '8')
 
     def test_r_frameworks_have_no_forbidden_constructs(self):
-        from agent.r_code_review import audit_source
+        from agent.review.r_code_review import audit_source
         root = Path(__file__).resolve().parents[1]
         for name in ('analysis_框架.R','森林图_框架.R'):
             source = (root / '模板/轻量版' / name).read_text(encoding='utf-8')

@@ -2,7 +2,8 @@
 import json
 import unittest
 from unittest.mock import patch
-from agent import writing_matrix as matrix, lite
+from agent.writing import writing_matrix as matrix
+from agent.core import lite
 from tests import test_evidence_layout as fixtures
 
 
@@ -106,7 +107,7 @@ class WritingMatrixTests(unittest.TestCase):
 
     def test_writing_entry_requires_matrix_and_returns_nested_source_hashes(self):
         self.add_literature()
-        with patch('agent.lite.check_review', return_value={'recommendation':'WRITE'}):
+        with patch('agent.core.lite.check_review', return_value={'recommendation':'WRITE'}):
             with self.assertRaisesRegex(ValueError, '不存在'): lite.writing_manifest(self.p.parent, self.p)
             matrix.build(self.p)
             manifest = lite.writing_manifest(self.p.parent, self.p)
@@ -118,7 +119,7 @@ class WritingMatrixTests(unittest.TestCase):
         self.assertEqual(matrix.check(self.p)['sources'], {})
 
     def test_production_writer_cannot_replace_bundle_with_fulltext(self):
-        from agent.production import authorize_model_task
+        from agent.delivery.production import authorize_model_task
         self.add_literature(); binding = matrix.build(self.p)
         (self.p/'配置').mkdir()
         lite.write(self.p/'配置/项目配置.json', dict(active_work_mode='research', scientific_execution_enabled=True))
@@ -126,8 +127,8 @@ class WritingMatrixTests(unittest.TestCase):
                     production_input_sha256=binding['sources'],
                     inputs={'evidence':'AGGREGATE: '+(self.p/matrix.BUNDLE).read_text(encoding='utf-8')},
                     input_files={'evidence':dict(path=matrix.BUNDLE, data_level='AGGREGATE')})
-        with patch('agent.lite.enabled', return_value=True), patch('agent.paths.project_path', return_value=self.p), \
-                patch('agent.production.check_writing', return_value={'input_sha256':binding['sources']}):
+        with patch('agent.core.lite.enabled', return_value=True), patch('agent.core.paths.project_path', return_value=self.p), \
+                patch('agent.delivery.production.check_writing', return_value={'input_sha256':binding['sources']}):
             authorize_model_task(self.p, task)
             task['input_files']['evidence']['path'] = '文献/paper.md'
             with self.assertRaisesRegex(ValueError, '仅接收'): authorize_model_task(self.p, task)

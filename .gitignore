@@ -20,7 +20,10 @@ __pycache__/
 !/agent.py
 !/agent/
 /agent/*
-!/agent/*.py
+!/agent/__init__.py
+!/agent/*/
+/agent/*/*
+!/agent/*/*.py
 !/tests/
 /tests/*
 !/tests/*.py
@@ -30,13 +33,7 @@ __pycache__/
 !/R/
 /R/*
 !/R/*.R
-!/demo.py
 !/README.zh-CN.md
-!/src/
-/src/*
-!/src/agent/
-/src/agent/*
-!/src/agent/*.py
 !/examples/
 /examples/*
 !/examples/*.py

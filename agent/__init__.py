@@ -1,4 +1,1 @@
-"""Keep legacy imports working from an uninstalled checkout."""
-from pathlib import Path
-
-__path__ = [str(Path(__file__).resolve().parents[1] / "src" / "agent")]
+"""UKB 研究 Agent 的 Python 控制层；不做科研数据整理或统计分析。"""

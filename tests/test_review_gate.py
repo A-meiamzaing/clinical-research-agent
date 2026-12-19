@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from agent.review_gate import check_independent_reviews, DOCUMENTS
+from agent.review.review_gate import check_independent_reviews, DOCUMENTS
 
 
 class ReviewGateTests(unittest.TestCase):

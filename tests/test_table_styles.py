@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from docx import Document
 from docx.oxml import OxmlElement
-from agent.table_styles import apply_three_line, audit_three_line, W
+from agent.writing.table_styles import apply_three_line, audit_three_line, W
 
 
 class TableStyleTests(unittest.TestCase):

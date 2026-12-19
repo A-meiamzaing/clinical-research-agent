@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from unittest.mock import patch
 
-from agent import r_execution as rx
+from agent.analysis import r_execution as rx
 
 
 class ExecutionTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class ExecutionTests(unittest.TestCase):
             dict(id='model', depends_on=['data'], inputs=['内部数据/data.rds'], outputs=['结果/main.csv'], kind='model', timeout_seconds=30)]}
         self.config = dict(data_root=str(self.p), input_files=[], rscript='SYNTHETIC')
         self.calls = []
-        self.validation = patch('agent.r_preflight.validate_project', return_value={'sources': {}})
+        self.validation = patch('agent.analysis.r_preflight.validate_project', return_value={'sources': {}})
         self.validation.start()
         self.addCleanup(self.validation.stop)
         self.runtime = patch.object(rx, 'runtime_identity', return_value='SYNTHETIC_ENV')
@@ -170,7 +170,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(result['blocks'][0]['status'], 'FAILED')
 
     def test_control_analyze_then_result_review_uses_real_plan_receipt(self):
-        from agent import lite
+        from agent.core import lite
         from tests.test_lite import control
         rx.write(self.p / '配置/项目配置.json', dict(self.config, workflow_profile='lite',
                  active_work_mode='research', scientific_execution_enabled=True))
@@ -227,7 +227,7 @@ class ExecutionTests(unittest.TestCase):
             return new
 
         with patch.object(control, 'ROOT', self.p), patch.object(control, 'project_root', return_value=new), \
-                patch('agent.paths.make_output', side_effect=create), patch('agent.paths.register_project'):
+                patch('agent.core.paths.make_output', side_effect=create), patch('agent.core.paths.register_project'):
             control.init_project('UKB999')
         brief = rx.read(new / '方案/研究简表.json')
         self.assertEqual(brief['execution_policy_version'], 2)
@@ -249,8 +249,8 @@ class ExecutionTests(unittest.TestCase):
         rx.load_plan(new, self.config)
 
     def test_new_template_and_definition_keep_basic_R_style(self):
-        from agent.r_code_review import audit_source
-        from agent.definition_source import compile_definition
+        from agent.review.r_code_review import audit_source
+        from agent.research.definition_source import compile_definition
         root = Path(__file__).resolve().parents[1]
         source = (root / '模板/轻量版/analysis_分块框架.R').read_text(encoding='utf-8')
         self.assertEqual(audit_source(source)['status'], 'STATIC_OK')
@@ -268,7 +268,7 @@ class ExecutionTests(unittest.TestCase):
                 return dict(status='FAILED', exit_code=1)
             return self.fake_run(*args)
 
-        with patch('agent.r_preflight.prepare_check', return_value=dict(script='stop("synthetic")', sources={}, checks=[])), \
+        with patch('agent.analysis.r_preflight.prepare_check', return_value=dict(script='stop("synthetic")', sources={}, checks=[])), \
                 patch.object(rx, 'run_script', side_effect=pilot_fails):
             with self.assertRaisesRegex(RuntimeError, '未运行该全量模型'):
                 self.execute()
@@ -276,7 +276,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(rx.read(self.p / '复核/R分块执行结果.json')['blocks'][1]['status'], 'PREFLIGHT_FAILED')
 
     def test_plot_change_does_not_invalidate_scientific_review(self):
-        from agent import lite
+        from agent.core import lite
         rx.write(self.p / '配置/项目配置.json', self.config)
         rx.write(self.p / '方案/研究简表.json', {'writing_policy_version': 1})
         rx.write(self.p / '方案/R输入合同.json', {'SYNTHETIC': True})
@@ -321,7 +321,7 @@ class RealSyntheticExecutionTests(unittest.TestCase):
             self.assertNotEqual(result['exit_code'], 0)
 
     def test_real_R_blocks_preflight_resume_and_fresh(self):
-        from agent.r_preflight import CONTRACT
+        from agent.analysis.r_preflight import CONTRACT
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder)
             (project / '代码').mkdir()

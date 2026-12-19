@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from agent.language_audit import audit, digest
+from agent.review.language_audit import audit, digest
 
 
 class LanguageAuditTests(unittest.TestCase):

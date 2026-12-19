@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from tests.test_lite import control
-from agent import lite,publication
+from agent.core import lite
+from agent.delivery import publication
 
 
 class PublicationTests(unittest.TestCase):
@@ -42,7 +43,7 @@ class PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'版本改变'):publication.verify(self.root,'UKB999',result['package'])
 
     def test_revised_delivery_does_not_replace_old_package(self):
-        from agent import revisions
+        from agent.delivery import revisions
         first=self.publish();before=lite.sha(first['package'])
         revisions.start(self.p,'v2','Synthetic edit')
         (self.p/'交付/manuscript.docx').write_bytes(b'SYNTHETIC_v2')

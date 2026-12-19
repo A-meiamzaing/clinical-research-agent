@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent.methodology_review import prepare, source_manifest, check_review, input_issues, DIMENSIONS, MATRIX_FIELDS
+from agent.review.methodology_review import prepare, source_manifest, check_review, input_issues, DIMENSIONS, MATRIX_FIELDS
 
 
 class MethodologyTests(unittest.TestCase):
